@@ -1,0 +1,95 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="main-content">
+    <div class="free-crumbs">
+        <a href="{% url 'free_course:index' %}" class="free-crumbs__link">
+            <i class="fas fa-arrow-left"></i> К списку уроков
+        </a>
+    </div>
+
+    <article class="free-article">
+        
+        <div class="free-result__head {% if attempt.passed %}is-passed{% else %}is-failed{% endif %}">
+            <div class="free-result__badge">
+                {% if attempt.passed %}
+                    <i class="fas fa-trophy"></i>
+                {% else %}
+                    <i class="fas fa-redo"></i>
+                {% endif %}
+            </div>
+            <div>
+                <h1 class="free-result__title">
+                    {% if attempt.passed %}
+                        Тест пройден!
+                    {% else %}
+                        Почти получилось
+                    {% endif %}
+                </h1>
+                <p class="free-result__meta">
+                    Правильно: <strong>{{ attempt.correct }} из {{ attempt.total }}</strong>
+                    ({{ attempt.score }}%)
+                    · порог {{ lesson.pass_threshold }}%
+                </p>
+            </div>
+        </div>
+
+        <section class="free-result__breakdown">
+            <h2 class="free-result__subtitle">Разбор ответов</h2>
+            {% for row in breakdown %}
+            <div class="free-review {% if row.is_right %}is-right{% else %}is-wrong{% endif %}">
+                <div class="free-review__q">
+                    <span class="free-review__num">{{ forloop.counter }}.</span>
+                    {{ row.question.text }}
+                </div>
+                <div class="free-review__row">
+                    <span class="free-review__label">Ваш ответ:</span>
+                    <span class="free-review__value">
+                        {% if row.selected %}
+                            {{ row.selected.text }}
+                        {% else %}
+                            <em>не выбран</em>
+                        {% endif %}
+                    </span>
+                </div>
+                {% if not row.is_right and row.correct %}
+                <div class="free-review__row">
+                    <span class="free-review__label">Правильный ответ:</span>
+                    <span class="free-review__value free-review__value--correct">
+                        {{ row.correct.text }}
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </section>
+
+        
+        <div class="free-result__cta">
+            {% if attempt.passed %}
+                {% if next_lesson %}
+                    <a href="{{ next_lesson.get_theory_url }}" class="btn2 btn--gold">
+                        Следующий урок
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                {% else %}
+                    <a href="{% url 'free_course:index' %}" class="btn2 btn--gold">
+                        Вы прошли весь мини-курс
+                    </a>
+                {% endif %}
+                <a href="{{ lesson.get_test_url }}" class="btn2 btn-outline">
+                    Пройти заново
+                </a>
+            {% else %}
+                <a href="{{ lesson.get_test_url }}" class="btn2 btn--gold">
+                    Попробовать снова
+                </a>
+                <a href="{{ lesson.get_theory_url }}" class="btn2 btn-outline">
+                    Освежить теорию
+                </a>
+            {% endif %}
+        </div>
+    </article>
+</div>
+{% endblock content %}

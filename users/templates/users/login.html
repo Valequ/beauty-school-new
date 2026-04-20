@@ -1,0 +1,72 @@
+{% extends "main/base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="main-content">
+    <div class="auth-form">
+        <div class="auth-form_left">
+            <h1 class="auth-title">Авторизация</h1>
+            
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            
+            {% if form.non_field_errors %}
+            <div class="error-text" style="margin-bottom: 20px;">
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <form method="post" class="form-fields">
+                {% csrf_token %}
+                
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <div class="form-field">
+                    <div class="field-label">{{ form.username.label }}</div>
+                    {{ form.username }}
+                    
+                    {% if form.username.errors %}
+                    <div class="error-text">
+                        {% for error in form.username.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-field">
+                    <div class="field-label">{{ form.password.label }}</div>
+                    {{ form.password }}
+                    
+                    {% if form.password.errors %}
+                    <div class="error-text">
+                        {% for error in form.password.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <button type="submit" class="submit-btn btn--gold">
+                    Войти
+                </button>
+            </form>
+            
+            <div class="auth-links">
+                <a href="{% url 'register' %}" class="auth-link">Зарегистрироваться</a>
+                <a href="{% url 'password_recovery' %}" class="auth-link">Восстановить пароль</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

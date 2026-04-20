@@ -1,0 +1,450 @@
+{% extends "main/base.html" %}
+{% load static %}
+{% block content %}
+    <main class="main-content">
+        <div class="main-content-top">
+            <section class="hero">
+                <div class="hero__container">
+                    <div class="hero__content">
+                        <h1 class="hero__title">
+                            <span class="hero__title-part">Пройдите обучение</span>
+                            <span class="hero__title-accent">и начните зарабатывать</span>
+                            <span class="hero__title-part">уже с первых процедур!</span>
+                        </h1>
+                        
+                        <p class="hero__description">
+                            Дипломы государственного образца, актуальные методики <br>и поддержка на всех этапах карьеры.
+                        </p>
+                        
+                        <div class="hero__stats">
+                            <div class="stat-card">
+                                <span class="stat-card__value">500+</span>
+                                <span class="stat-card__label">Выпускников</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-card__value">100+</span>
+                                <span class="stat-card__label">Преподавателей</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-card__value">50+</span>
+                                <span class="stat-card__label1">Бьюти-школ</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="hero__features">
+                        <div class="feature-card feature-card--primary">
+                            <div class="feature-card__icon">
+                                <img src="{% static 'main/img/icon/feature-icon.png' %}" alt="">
+                            </div>
+                            <h3 class="feature-card__title">Диплом гособразца</h3>
+                            <p class="feature-card__description">
+                                Официальный документ, регистрируется в ФИС ФРДО
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="hero__visual">
+                        <div class="hero__image-container">
+                            <img src="{% static 'main/img/decor/Ксения_диплом.svg' %}" 
+                                alt="Студенты на обучении" 
+                                class="hero__main-image">
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="cta-section">
+                    <div class="cta-section__container">
+                        <div class="cta-card cta-card--primary">
+                            <div class="cta-card__content">
+                                <h2 class="cta-card__title">Хотите преподавать?</h2>
+                                <p class="cta-card__description">
+                                    С курсом «Преподаватель ДПО» станьте экспертом и откройте свою бьюти-школу!
+                                </p>
+                            </div>
+                            
+                            <div class="cta-card__footer">
+                                <div class="cta-card__steps">
+                                    <div class="step-icon">
+                                        <img src="{% static 'main/img/icon/book_icon.png' %}" alt="">
+        
+                                    </div>
+                                </div>
+                                
+                                <a href="{% url 'for_trainers' %}">
+                                    <button class="btn btn--white btn--outline-gold">
+                                        Узнать подробнее
+                                    </button>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="cta-card cta-card--white">
+                            <div class="cta-card__content">
+                                <h2 class="cta-card__title">Мы обучаем мастеров <br> востребованным бьюти-техникам!</h2>
+                                <p class="cta-card__description">
+                                    Массаж, коррекция тела и лица, эстетическая косметология, SPA-процедуры
+                                </p>
+                            </div>
+                            
+                            <div class="cta-card__footer">
+                                <div class="cta-card__steps">
+                                    <div class="step-icon step-icon--gold">
+                                        <img src="{% static 'main/img/icon/massage_icon.png' %}" alt="">
+        
+                                    </div>
+        
+                                </div>
+                                
+
+                                <a href="{% url 'for_masters' %}">
+                                    <button class="audience_btn btn--gold">Узнать подробнее</button>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+            </section>
+        </div>
+        <div class="top_content" >
+            <div class="ops">
+                <p class="p_top">Топ направления</p>
+                <h2>Популярные направления обучения</h2>
+                <p class="top_decsription">Выберите направление, которое подходит именно вам. Все курсы включают практику и диплом гособразца.</p>
+            </div>
+            <div class="all_card">
+                    {% for course in popular_courses %}
+                    <article class="course-card">
+                        <div class="course-image">
+                            <img src="{{ course.main_image.url }}" alt="{{ course.title }}">
+                            
+                        </div>
+                        
+                        <div class="course-info">
+                            <h3 class="course-title">{{ course.title }}</h3>
+                            <p class="course-description">{{ course.short_description }}</p>
+                            
+                            <div class="course-footer">
+                                <div class="course-price">
+                                    {% if course.get_min_price > 0 %}
+                                    от {{ course.get_min_price }} ₽
+                                    {% else %}
+                                    Цена по запросу
+                                    {% endif %}
+                                </div>
+                                <a href="{% url 'course_detail' slug=course.slug %}">
+                                    <button class="btn--gold course-detail-btn">
+                                        Подробнее
+                                    </button>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+            <button class="btn btn--gold scroll-to" data-target="obucheniya">
+                Смотреть все обучения →
+            </button>
+        </div>
+
+        
+        <section class="free-promo">
+            <div class="free-promo__text">
+                <span class="free-promo__kicker">Бесплатно</span>
+                <h2 class="free-promo__title">
+                    Мини-курс по уходовой косметике
+                    <span class="benefits_title--accent">за 4 урока</span>
+                </h2>
+                <p class="free-promo__lead">
+                    4 теории + 4 мини-теста про нормальную, сухую, жирную и комбинированную кожу.
+                    Поможет быстро разобраться, какой уход подходит клиенту — без «воды» и
+                    маркетинговых терминов.
+                </p>
+                <ul class="free-promo__list">
+                    <li><i class="fas fa-check"></i> Короткие уроки: 8–10 минут каждый</li>
+                    <li><i class="fas fa-check"></i> Тест в конце, чтобы закрепить</li>
+                    <li><i class="fas fa-check"></i> Прогресс сохраняется в ЛК</li>
+                </ul>
+                <a href="{% url 'free_course:index' %}" class="btn btn--gold">
+                    Пройти бесплатно
+                </a>
+            </div>
+            <div class="free-promo__visual">
+                <i class="fas fa-spa"></i>
+            </div>
+        </section>
+
+        <div class="benefits-section" id="about">
+            <div class="benefits_header">
+                <h2 class="benefits_title">
+                    Мы <span class="benefits_title--accent">открываем двери</span> <br> к успеху в бьюти-индустрии
+                </h2>
+            </div>
+            <div class="benefits_content">
+                <div class="benefits1">
+                    <div class="benefits1_left">
+                        <p class="benefits_number">01</p>
+                        <p class="benefits_name">Глубокое погружение в профессию</p>
+                    </div>
+                    <img src="{% static 'main/img/decor/01.jpg' %}" alt="">
+                    <p class="benefits_description">Наши курсы дают полное понимание анатомии, физиологии, работы лимфатической системы <br>и мышц лица и тела. 
+                    <br>
+                    <br>Это позволяет нашим ученикам чувствовать <br> <b> себя уверенно на практике.</b></p>
+                </div>
+                <div class="benefits1">
+                    <div class="benefits1_left">
+                        <p class="benefits_number">02</p>
+                        <p class="benefits_name">Только востребованные методики <br> и трендовые техники</p>
+                    </div>
+                    <img src="{% static 'main/img/decor/02.jpg' %}" alt="">
+                    <p class="benefits_description">Мы обучаем не только актуальным процедурам, которые пользуются спросом круглый год, <br>но и новинкам, ведь бьюти-индустрия всегда меняется. 
+                        <br>
+                        <br><b> Главное для нас — результат и безопасность</b>, поэтому все методики проходят строгий отбор.</p>
+                </div>
+                <div class="benefits1">
+                    <div class="benefits1_left">
+                        <p class="benefits_number">03</p>
+                        <p class="benefits_name">Работаем строго в рамках закона</p>
+                    </div>
+                    <img src="{% static 'main/img/decor/03.jpg' %}" alt="">
+                    <p class="benefits_description">Наш центр имеет <b>лицензию <br>на образовательную деятельность</b>,  <br> а выпускники получают дипломы установленного образца (регистрируются в ФИС ФРДО). Это <b>гарантия легальности и доверия клиентов. </b>
+                    <br> <br>Все учебные программы для специалистов <br>и преподавателей одобрены Министерством образования</p>
+                </div>
+                
+            </div>
+        </div>
+        <div class="audience-section" id="obucheniya">
+            <div class="audience_header">
+                <h2 class="audience_title">
+                    Мы поможем <span class="audience_titlea-accent">не только <br> начать карьеру</span> в бьюти-индустрии, 
+                    но и тем,<br> кто уже работает <br> в бьюти-сфере и 
+                    <span class="audience_titlea-accent">хочет расширить свои горизонты</span>
+                </h2>
+            </div>
+            
+            <div class="audience_cards">
+                <div class="audience_card">
+                    <div class="audience_content">
+                        <div class="audience_content_all">
+                            <h3 class="audience_name">Новичкам</h3>
+                            <p class="audience_description">
+                                Если вам хочется освоить <b> новую востребованную профессию с нуля</b>, 
+                                получить диплом установленного образца и начать зарабатывать <br> от 30.000 руб. уже во время обучения.
+                            </p>
+                        </div>
+                        <a href="{% url 'for_masters' %}">
+                            <button class="audience_btn btn--gold">Обучения для новичков</button>
+                        </a>
+                    </div>
+                    <div class="audience_image">
+                        <img src="{% static 'main/img/decor/novice.jpg' %}" alt="Обучение для новичков">
+                    </div>
+                </div>
+                
+                <div class="audience_card">
+                    <div class="audience_content">
+                        <div class="audience_content_all">
+                            <h3 class="audience_name">Практикующим <br>мастерам</h3>
+                            <p class="audience_description">
+                                Если вы хотите увеличить <br> доход за счет новых премиум-услуг, устали от рутинных процедур и ищете 
+                                <b>«фишки» для лояльности клиентов</b>,<br> а также мечтаете 
+                                <b>повысить ценник за счет уникальных техник</span>.
+                            </p>
+                        </div>
+                        <a href="{% url 'for_masters' %}">
+                            <button class="audience_btn btn--gold">Обучения для мастеров</button>
+                        </a>
+                    </div>
+                    <div class="audience_image">
+                        <img src="{% static 'main/img/decor/master.jpg' %}" alt="Обучение для мастеров">
+                    </div>
+                </div>
+                
+                <div class="audience_card audience_card_accent">
+                    <div class="audience_content">
+                        <div class="audience_content_all">
+                            <h3 class="audience_name audience_name_white">Будущим тренерам</h3>
+                            <p class="audience_description audience_description_white">
+                                Если вы работаете мастером уже более 1 года, 
+                                <b>хотите запустить авторский курс</b> <br>и 
+                                <b>легально вести</b> преподавательскую деятельность.
+                            </p>
+                        </div>
+                        <a href="{% url 'for_trainers' %}">
+                            <button class="audience_btn btn--white">Обучения для тренеров</button>
+
+                        </a>
+                    </div>
+                    <div class="audience_image">
+                        <img src="{% static 'main/img/decor/trainer.jpg' %}" alt="Обучение для тренеров">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="consultation-container" id="consultation">
+            <form class="consultation-form" 
+                id="consultationForm" 
+                action="{% url 'consultation_request' %}" 
+                method="post">
+                {% csrf_token %}
+                
+                <div class="form-header">
+                    <h2 class="form-title">
+                        Не знаете, какое направление выбрать? Записывайтесь на бесплатную консультацию
+                    </h2>
+                    <p class="form-subtitle">
+                        Оставьте свои контакты, и мы свяжемся <br> с вами удобным для вас способом
+                    </p>
+                </div>
+                <div class="form-fields">
+                    <div class="form-group22">
+                        <div class="input-wrapper">
+                            <input type="text" 
+                                id="fullName" 
+                                name="fullName" 
+                                class="form-input"
+                                placeholder="Ваше имя и фамилия"
+                                value="{{ user_full_name|default:'' }}"
+                                {% if user_full_name %}readonly{% endif %}
+                                required>
+                            <div class="input-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group2">
+                        <div class="input-wrapper">
+                            <input type="tel" 
+                                id="phone" 
+                                name="phone" 
+                                class="form-input"
+                                placeholder="Номер телефона"
+                                value="{{ user_phone|default:'' }}"
+                                {% if user_phone %}readonly{% endif %}
+                                required>
+                            <div class="input-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="contact-methods">
+                    <h3 class="contact-methods-title">Как с вами связаться?</h3>
+                    
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" 
+                                name="contactMethod" 
+                                value="call" 
+                                class="radio-input"
+                                checked>
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Позвоните мне по телефону</span>
+                        </label>
+
+                        <label class="radio-label">
+                            <input type="radio"
+                                name="contactMethod"
+                                value="vk"
+                                class="radio-input">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Напишите мне ВКонтакте</span>
+                        </label>
+
+                        <label class="radio-label">
+                            <input type="radio"
+                                name="contactMethod"
+                                value="max"
+                                class="radio-input">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Напишите мне в MAX</span>
+                        </label>
+
+                        <label class="radio-label">
+                            <input type="radio"
+                                name="contactMethod"
+                                value="email"
+                                class="radio-input">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Свяжитесь по Email</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="consent-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" 
+                            id="consent" 
+                            name="consent" 
+                            class="checkbox-input"
+                            required>
+                        <span class="checkbox-custom"></span>
+                        <span class="checkbox-text">
+                            Я подтверждаю ознакомление с Политикой и даю <br> согласие на обработку персональных данных
+                        </span>
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn_consultation btn--gold">
+                    Отправить данные
+                </button>
+            </form>
+            
+            <div class="consultation-visual">
+                <img src="{% static 'main/img/decor/Ксения_диплом.svg' %}" 
+                    alt="Консультация специалиста" 
+                    class="visual-main-image">
+            </div>
+        </div>
+        <div class="all-section">
+            {% include 'main/partials/reviews_block.html' %}
+            <div class="about">
+                <h2> <span class="benefits_title--accent">А теперь немного обо мне.</span> Меня зовут Ксения Подшивалова </h2>
+                <div class="about_buttom">
+                    <div class="about_me_img">
+                        <img src="{% static 'main/img/decor/about.png' %}" alt="">
+                    </div>
+                    <div class="about_info">
+                        <h3>Я эксперт в бьюти-сфере, наставник мастеров <br>и <span class="benefits_title--accent">руководитель лицензированного центра</span> развития для бьюти-тренеров.</h3>
+                        <div class="about_info-desc">
+                            <div class="info1">
+                                <p>Дипломированный преподаватель высшей категории</p>
+                            </div>
+                            <div class="info1">
+                                <p>Автор курсов по глубокой коррекции лица и тела</p>
+                            </div>
+                            <div class="info1">
+                                <p>Прошла путь от мастера к наставнику, <br>пробила финансовые потолки </p>
+                            </div>
+                            <div class="info1">
+                                <p>И теперь помогаю другим строить успешный бизнес <br> в бьюти-индустрии</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="students_img_content">
+                <h2>Мой <span class="benefits_title--accent">путь был не быстрым, </span> но довольно плавным. Были сомнения и страхи, куда без них</h2>
+                <div class="student_img">
+                    <img src="{% static 'main/img/decor/students3.jpg' %}" alt="">
+                    <a href="#">
+                        <div class="block_application">
+                            <a href="#consultation">
+                                <p>Оставить заявку для бесплатной консультации</p>
+                            </a>
+                        </div>
+                    </a>
+                    <img src="{% static 'main/img/decor/students4.jpg' %}" alt="">
+                    <img src="{% static 'main/img/decor/students5.jpg' %}" alt="">
+                </div>
+                <div class="all_h2">
+
+                    <h2 class="stodents_p-left">Но я всей душой <span class="benefits_title--accent">любила и люблю каждое</span> </h2>
+                    <h2 class="stodents_p-left">дело, за которое берусь! И с таким же вдохновением <br> я помогаю каждой своей <span class="benefits_title--accent">ученице пройти путь роста легко</span> <br>и комфортно, насколько это возможно</h2>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+{% endblock content %}

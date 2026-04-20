@@ -1,0 +1,88 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="main-content">
+    <section class="free-hero">
+        <div class="free-hero__text">
+            <h1 class="free-hero__title">
+                Бесплатный мини-курс: <span class="benefits_title--accent">уходовая косметика</span>
+                для разных типов кожи
+            </h1>
+            <p class="free-hero__subtitle">
+                4 коротких урока, в каждом — теория и мини-тест. За 30–40 минут
+                вы научитесь определять тип кожи и подбирать правильный уход.
+            </p>
+
+            <div class="free-hero__progress">
+                <div class="free-hero__progress-label">
+                    Ваш прогресс:
+                    <strong>{{ completed_lessons }}/{{ total_lessons }}</strong>
+                    пройдено
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ overall_percent }}%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="free-hero__visual">
+            <i class="fas fa-spa"></i>
+        </div>
+    </section>
+
+    <section class="free-lessons">
+        <h2 class="section-title">Уроки</h2>
+
+        {% if lesson_rows %}
+        <div class="free-lesson-list">
+            {% for row in lesson_rows %}
+            <article class="free-lesson-card {% if row.is_completed %}is-completed{% endif %}">
+                <div class="free-lesson-card__order">{{ row.lesson.order }}</div>
+                <div class="free-lesson-card__body">
+                    <h3 class="free-lesson-card__title">{{ row.lesson.title }}</h3>
+                    {% if row.lesson.short_description %}
+                    <p class="free-lesson-card__desc">{{ row.lesson.short_description }}</p>
+                    {% endif %}
+                    <div class="free-lesson-card__meta">
+                        <span><i class="fas fa-book-open"></i> Теория</span>
+                        <span><i class="fas fa-list-check"></i> {{ row.questions_count }} вопросов</span>
+                        {% if row.progress %}
+                            <span>
+                                <i class="fas fa-chart-simple"></i>
+                                Лучший результат: {{ row.progress.best_score }}%
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="free-lesson-card__status">
+                    {% if row.is_completed %}
+                        <span class="badge--confirmed">
+                            <i class="fas fa-check-circle"></i> Пройдено
+                        </span>
+                    {% elif row.is_started %}
+                        <span class="badge--booked">
+                            <i class="fas fa-hourglass-half"></i> В процессе
+                        </span>
+                    {% else %}
+                        <span class="badge--neutral">Не начат</span>
+                    {% endif %}
+                </div>
+                <div class="free-lesson-card__actions">
+                    <a href="{{ row.lesson.get_theory_url }}" class="btn2 btn--gold">
+                        {% if row.is_completed %}Повторить{% elif row.is_started %}Продолжить{% else %}Начать урок{% endif %}
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-folder-open"></i>
+            <p>Уроки ещё не добавлены.</p>
+            <small>Админ, загляните в раздел «Уроки мини-курса».</small>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock content %}

@@ -1,0 +1,152 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="main-content">
+    <div class="profile-card">
+        <div class="profile-info">
+            <div class="avatar">
+                {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="{{ user.full_name }}"
+                         style="width: 60px; height: 60px; border-radius: 30px; object-fit: cover;">
+                {% else %}
+                    <img src="{% static 'main/img/icon/Avatar.png' %}" alt="Аватар"
+                         style="width: 60px; height: 60px; border-radius: 30px; object-fit: cover;">
+                {% endif %}
+            </div>
+            <div class="user-details">
+                <h2 class="user-name">{{ user.full_name|default:user.username }}</h2>
+                <div class="user-badge">
+                    <span class="badge-text">Преподаватель</span>
+                </div>
+                {% if user.city %}
+                <div style="color: #666; font-size: 14px;">{{ user.city }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="profile-actions">
+            <a href="{% url 'logout' %}">
+                <button class="logout-btn btn--gold">Выход</button>
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="messages" style="margin: 20px 0;">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="dashboard-container">
+        
+        <section class="section active" id="dashboard-section">
+            <h2 class="section-title">Моё расписание</h2>
+            <p class="section-subtitle">
+                Все ваши предстоящие занятия и записанные ученики.
+                Назначить новый слот может только администратор.
+            </p>
+
+            <div class="stats-container teacher-stats">
+                <div class="stat-card1">
+                    <div class="stat-header">
+                        <h3 class="stat-title">Будущих занятий</h3>
+                    </div>
+                    <div class="stat-number">{{ upcoming_slots_count }}</div>
+                    <div class="stat-description">в расписании</div>
+                </div>
+                <div class="stat-card1">
+                    <div class="stat-header">
+                        <h3 class="stat-title">Активных учеников</h3>
+                    </div>
+                    <div class="stat-number">{{ active_students }}</div>
+                    <div class="stat-description">записаны на ближайшие занятия</div>
+                </div>
+                <div class="stat-card1">
+                    <div class="stat-header">
+                        <h3 class="stat-title">Проведено</h3>
+                    </div>
+                    <div class="stat-number">{{ past_slots_count }}</div>
+                    <div class="stat-description">занятий за всё время</div>
+                </div>
+            </div>
+
+            {% if upcoming_slots %}
+                <div class="teacher-slot-list">
+                    {% for slot in upcoming_slots %}
+                    <div class="teacher-slot">
+                        <div class="teacher-slot__head">
+                            <div class="teacher-slot__date">
+                                <div class="teacher-slot__day">{{ slot.date|date:'d.m.Y' }}</div>
+                                <div class="teacher-slot__time">
+                                    {{ slot.start_time|time:'H:i' }} – {{ slot.end_time|time:'H:i' }}
+                                </div>
+                            </div>
+                            <div class="teacher-slot__title">
+                                <h3>{{ slot.course.title }}</h3>
+                                <div class="teacher-slot__meta">
+                                    <span><i class="fas fa-map-marker-alt"></i> {{ slot.location }}</span>
+                                    <span><i class="fas fa-users"></i>
+                                        {{ slot.current_students }} / {{ slot.max_students }} учеников
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="teacher-slot__status">
+                                {% if slot.status == 'available' %}
+                                    <span class="badge--confirmed">Открыта запись</span>
+                                {% elif slot.status == 'booked' %}
+                                    <span class="badge--booked">Группа набрана</span>
+                                {% else %}
+                                    <span class="badge--neutral">{{ slot.get_status_display }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if slot.bookings.all %}
+                        <div class="teacher-slot__students">
+                            <div class="teacher-slot__students-title">Записаны:</div>
+                            <ul class="teacher-student-list">
+                                {% for booking in slot.bookings.all %}
+                                    {% if booking.status == 'confirmed' %}
+                                    <li class="teacher-student-list__item">
+                                        <div class="teacher-student-list__name">
+                                            <i class="fas fa-user"></i>
+                                            {{ booking.user.full_name|default:booking.user.email }}
+                                        </div>
+                                        <div class="teacher-student-list__contact">
+                                            {% if booking.user.phone %}
+                                                <a href="tel:{{ booking.user.phone }}">{{ booking.user.phone }}</a>
+                                            {% endif %}
+                                            {% if booking.user.email %}
+                                                <a href="mailto:{{ booking.user.email }}">{{ booking.user.email }}</a>
+                                            {% endif %}
+                                        </div>
+                                    </li>
+                                    {% endif %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% else %}
+                        <div class="teacher-slot__students teacher-slot__students--empty">
+                            Записей пока нет.
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-calendar-plus"></i>
+                    <p>Будущих занятий пока нет.</p>
+                    <small>
+                        Как только администратор назначит вас на слот в расписании,
+                        он появится здесь — вместе со списком записанных учеников.
+                    </small>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock content %}

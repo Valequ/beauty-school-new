@@ -1,0 +1,41 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="main-content">
+    <div class="free-crumbs">
+        <a href="{% url 'free_course:index' %}" class="free-crumbs__link">
+            <i class="fas fa-arrow-left"></i> К списку уроков
+        </a>
+    </div>
+
+    <article class="free-article">
+        
+        <div class="free-article__head">
+            <span class="free-article__tag">Урок {{ lesson.order }}</span>
+            <h1 class="free-article__title">{{ lesson.title }}</h1>
+            {% if lesson.short_description %}
+            <p class="free-article__lead">{{ lesson.short_description }}</p>
+            {% endif %}
+        </div>
+
+        <div class="free-article__body">
+            {% for paragraph in theory_paragraphs %}
+            <p>{{ paragraph|linebreaksbr }}</p>
+            {% endfor %}
+        </div>
+
+        
+        <div class="free-article__cta">
+            {% if lesson.test_intro %}
+            <p class="free-article__cta-intro">{{ lesson.test_intro }}</p>
+            {% endif %}
+
+            <a href="{{ lesson.get_test_url }}" class="btn2 btn--gold">
+                Приступить к тесту
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </article>
+</div>
+{% endblock content %}

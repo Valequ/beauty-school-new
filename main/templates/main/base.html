@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <meta name="login-url" content="{% url 'login' %}">
+    
+    {% now "U" as cache_bust %}
+    <link rel="stylesheet" href="{% static 'main/css/css.css' %}?v={{ cache_bust }}">
+    <link rel="stylesheet" href="{% static 'main/css/fonts.css' %}?v={{ cache_bust }}">
+    <link rel="stylesheet" href="{% static 'main/css/masters.css' %}?v={{ cache_bust }}">
+    <link rel="stylesheet" href="{% static 'main/css/register.css' %}?v={{ cache_bust }}">
+    <link rel="stylesheet" href="{% static 'main/css/chat.css' %}?v={{ cache_bust }}">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="{% static 'main/js/js.js' %}" defer></script>
+    <script src="{% static 'main/js/chat.js' %}" defer></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+    <title>Document</title>
+</head>
+<body class="{% if user.is_authenticated %}user-authenticated{% endif %}">
+    <div class="content_index">
+        <header>
+            <div class="conteiner">
+                <div class="header_content">
+                    <div class="logo">
+                        <a href="{% url 'index' %}"><img src="{% static 'main/img/logo/logo.svg' %}" alt=""></a>
+                    </div>
+                    <div class="nav">
+                        <a href="{% url 'index' %}">Главная</a>
+                        {% if request.resolver_match.url_name == 'index' %}
+                            <a href="#otzyvy">Отзывы</a>
+                        {% else %}
+                            <a href="{% url 'index' %}#otzyvy">Отзывы</a>
+                        {% endif %}
+                        <a href="{% url 'education' %}">Обучения</a>
+                        <a href="{% url 'free_course:index' %}">Мини-курс</a>
+                        <a href="{% url 'about' %}">О центре</a>
+                        <a href="{% url 'contacts' %}">Контакты</a>
+                    </div>
+                    <div class="login">
+
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'profile' %}"><img src="{% static 'main/img/icon/codicon_account.svg' %}" alt=""></a>
+                        {% else %}
+                        <a href="{% url 'login' %}"><img src="{% static 'main/img/icon/codicon_account.svg' %}" alt=""></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </header>
+        <div class="conteiner">
+            {% if messages %}
+            <div class="gold-messages-container">
+                {% for message in messages %}
+                <div class="gold-message gold-message-{{ message.tags }}" data-message-id="{{ forloop.counter }}">
+                    <div class="gold-message-content">
+                        <div class="gold-message-icon">
+                            {% if message.tags == 'success' %}
+                                <span class="gold-icon">✓</span>
+                            {% elif message.tags == 'error' or message.tags == 'danger' %}
+                                <span class="gold-icon">✗</span>
+                            {% elif message.tags == 'warning' %}
+                                <span class="gold-icon">⚠</span>
+                            {% else %}
+                                <span class="gold-icon">ℹ</span>
+                            {% endif %}
+                        </div>
+                        
+                        
+                        <div class="gold-message-text">
+                            <div class="gold-message-title">
+                                {% if message.tags == 'success' %}
+                                    <span class="gold-title-text">Успех</span>
+                                {% elif message.tags == 'error' or message.tags == 'danger' %}
+                                    <span class="gold-title-text">Ошибка</span>
+                                {% elif message.tags == 'warning' %}
+                                    <span class="gold-title-text">Внимание</span>
+                                {% else %}
+                                    <span class="gold-title-text">Уведомление</span>
+                                {% endif %}
+                                <span class="gold-title-dot">•</span>
+                                <span class="gold-title-time">Только что</span>
+                            </div>
+                            <div class="gold-message-body">{{ message }}</div>
+                        </div>
+                    </div>
+                    <div class="gold-progress-bar">
+                        <div class="gold-progress-fill"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% block content %}
+              
+            {% endblock content %}
+        </div>
+        <footer>
+            <div class="conteiner">
+                <div class="footer_content" id="contact">
+                    <div class="footer_top">
+                        <a href="#">
+                            <img src="{% static 'main/img/logo/logo2.png' %}" alt="">
+                            <h2>Центр развития Beauty-специалистов <br> и преподавателей Ксении Подшиваловой</h2>
+                        </a>
+                    </div>
+                    <div class="contacts">
+                        <div class="contacts_soc">
+                            <p class="contact_zag">Для связи:</p>
+                            <div class="contacts_soc_all">
+                                <a>+7 951 999-99-99</a>
+                                <a>почта @mail.ru</a>
+                            </div>
+                        </div>
+                        <div class="contacts_soc">
+                            <p class="contact_zag">Социальные сети:</p>
+                            <div class="contacts_soc_all">
+                                <a>Instagram*</a>
+                                <a>Telegram</a>
+                                <a>Whats’App</a>
+                                <a>ВКонтакте</a>
+                            </div>
+                            <p class="meta">* Meta признана экстремистской организацией <br>и запрещена на территории России</p>
+                        </div>
+                        <div class="contacts_soc">
+                            <p class="contact_zag">Для учеников:</p>
+                            <div class="contacts_soc_all">
+                                <a href="{% url 'policy' %}">Политика <br>конфидециальности</a>
+                                <a href="{% url 'consent' %}">Согласие на обработку <br> персональных данных</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="line"></div>
+                    <div class="licenses">
+                        <p>ООО «ПОЭТИКА-МЕДИКАЛ»ОГРН </p>
+                        <p>Лицензия  здравоохранения Хабаровского края</p>
+                    </div>
+                </div>
+
+            </div>
+        </footer>
+    </div>
+
+
+</body>
+</html>

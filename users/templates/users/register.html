@@ -1,0 +1,112 @@
+{% extends "main/base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="main-content">
+        <div class="auth-form">
+            <div class="auth-form_left">
+                <h1 class="auth-title">Регистрация</h1>
+                {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+                
+                <form method="post" class="form-fields">
+                    {% csrf_token %}
+                    
+                    <input type="hidden" name="next" value="{{ next }}">
+
+                    <div class="form-field">
+                        <div class="field-label">{{ form.phone.label }}</div>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                        <div class="error-text">
+                            {% for error in form.phone.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-field">
+                        <div class="field-label">{{ form.full_name.label }}</div>
+                        {{ form.full_name }}
+                        {% if form.full_name.errors %}
+                        <div class="error-text">
+                            {% for error in form.full_name.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-field">
+                        <div class="field-label">{{ form.email.label }}</div>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                        <div class="error-text">
+                            {% for error in form.email.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-field">
+                        <div class="field-label">{{ form.password1.label }}</div>
+                        {{ form.password1 }}
+                        {% if form.password1.errors %}
+                        <div class="error-text">
+                            {% for error in form.password1.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <small class="form-text">Пароль должен содержать не менее 8 символов.</small>
+                    </div>
+                    
+                    <div class="form-field">
+                        <div class="field-label">{{ form.password2.label }}</div>
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}
+                        <div class="error-text">
+                            {% for error in form.password2.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field form-field--checkbox">
+                        <label class="checkbox-label">
+                            {{ form.is_teacher }}
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">{{ form.is_teacher.label }}</span>
+                        </label>
+                        {% if form.is_teacher.help_text %}
+                        <small class="form-text">{{ form.is_teacher.help_text }}</small>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="submit-btn btn--gold">
+                        Зарегистрироваться
+                    </button>
+                    
+                </form>
+                
+                <div class="auth-links">
+                    <a href="{% url 'login' %}" class="auth-link">Войти</a>
+                    <a href="{% url 'password_recovery' %}" class="auth-link">Восстановить пароль</a>
+                </div>
+            </div>
+
+        </div>
+
+</div>
+  
+{% endblock content %}

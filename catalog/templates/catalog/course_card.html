@@ -1,0 +1,330 @@
+{% extends "main/base.html" %}
+{% load static %}
+{% block content %}
+<div class="main-content">
+    <section class="promo-section">
+        <div class="promo-container">
+            <div class="promo-content">
+                <div class="promo-inner">
+
+                    <h2 class="promo-title">
+                        {{ course.title }}
+                    </h2>
+                    <p class="promo-description">
+                        {{ course.short_description }}
+                    </p>
+                </div> 
+                <div class="promo-actions">
+                    <a href="#tariffs">
+                        <button class="promo-btn btn--white">
+                            Выбрать тариф
+                        </button>
+                    </a>
+                    <button class="promo-btn btn--white" data-modal="consultation">
+                        Оставить заявку
+                    </button>
+                </div>
+            </div>
+            <div class="promo-image">
+                {% if course.promo_image %}
+                <img src="{{ course.promo_image.url }}" 
+                    alt="{{ course.title }}"
+                    class="promo-img">
+                {% else %}
+                <img src="{{ course.main_image.url }}" 
+                    alt="{{ course.title }}"
+                    class="promo-img">
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    
+    
+
+    
+    
+    <section class="programm_card">
+        <h2>Программа обучения:</h2>
+        
+        {% with program_blocks=course.get_program_blocks %}
+        
+        {% if program_blocks %}
+        <div class="programm-all">
+            <div class="programm-block">
+                {% for block in program_blocks %}
+                <p class="block2 {% if forloop.first %}active{% endif %}" 
+                data-block="{{ forloop.counter }}">
+                    <span class="block-number">БЛОК {{ forloop.counter }}</span>
+                </p>
+                {% endfor %}
+            </div>
+            
+            <div class="programm-content">
+                {% for block in program_blocks %}
+                <div class="programm-read {% if forloop.first %}active{% endif %}" 
+                    id="block-{{ forloop.counter }}">
+                    <div class="programm-read_header">
+                        <h3 class="programm-read_h3">
+                            БЛОК {{ forloop.counter }}: {{ block.title }}
+                        </h3>
+                    </div>
+                    
+                    <div class="programm-nav">
+                        {% for item in block.items %}
+                        <div class="program-card_item">
+                            <div class="item-header">
+                                <span class="item-number">{{ forloop.counter }}</span>
+                                <strong>{{ item }}</strong>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        {% else %}
+        
+        <div class="empty-program-large">
+            <i class="fas fa-book"></i>
+            <h3>Программа обучения</h3>
+            <p>Программа курса находится в разработке</p>
+        </div>
+        {% endif %}
+        
+        {% endwith %}
+    </section>
+    
+    
+    {% if course.tariffs.exists %}
+    <section id="tariffs" class="rate-section">
+        <div class="rate-content">
+            <div class="rate-h2">
+                <h2>Выберите свой тариф и <span class="audience_titlea-accent">начните путь <br>к успешной</span>  преподавательской карьере!</h2>
+                <p>Рассрочка без % или разделение платежа на 2-3 части доступны для любого варианта.</p>
+            </div>
+            <div class="rates-all">
+                {% for tariff in course.tariffs.all %}
+                <div class="rate-item">
+                    <p class="name-tariff {% if tariff.is_featured %}gold-item{% elif forloop.counter|divisibleby:2 %}yellow-item{% else %}white-item{% endif %}">
+                        {{ tariff.name }}
+                    </p>
+                    <div class="tariff-program {% if tariff.is_featured %}gold-item{% elif forloop.counter|divisibleby:2 %}yellow-item{% else %}white-item{% endif %}">
+                        <p class="zag-tariff-program">Что входит:</p>
+                        <div class="tariff-program-all">
+                            {% for feature in tariff.get_features_list %}
+                            <p class="program-item">{{ feature }}</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="tariff-program {% if tariff.is_featured %}gold-item{% elif forloop.counter|divisibleby:2 %}yellow-item{% else %}white-item{% endif %}">
+                        <p class="zag-tariff-program">По окончанию:</p>
+                        <div class="tariff-program-all">
+                            {% for result in tariff.get_result_list %}
+                            <p class="program-item">{{ result }}</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="price-list {% if tariff.is_featured %}gold-item{% elif forloop.counter|divisibleby:2 %}yellow-item{% else %}white-item{% endif %}">
+                        {% if tariff.old_price %}
+                        <div class="old-price" style="text-decoration: line-through; color: #999; font-size: 14px;">
+                            {{ tariff.old_price }} ₽
+                        </div>
+                        {% endif %}
+                        <h2>{{ tariff.price }} ₽</h2>
+                        <button class="btn buy-button {% if tariff.is_featured or forloop.counter|divisibleby:2 %}btn--white{% else %}btn--gold{% endif %}"
+                                data-course-title="{{ course.title }}"
+                                data-tariff-id="{{ tariff.id }}"
+                                data-tariff-name="{{ tariff.name }}"
+                                data-price="{{ tariff.price }}"
+                                data-course-format="{{ course.get_format_display }}"  
+                                data-course-level="{{ course.get_level_display }}" 
+                                data-course-id="{{ course.id }}">
+                                
+                                
+                            Купить
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    {% include 'main/partials/reviews_block.html' %}
+</div>
+
+                <div id="orderModal" class="modal-overlay">
+                    <div class="modal-container">
+                        
+                        <div class="modal-header">
+                            <div class="modal-header-content">
+                                <div class="modal-title">Оформление заказа</div>
+                                <div class="modal-subtitle">Завершите покупку в несколько простых шагов</div>
+                            </div>
+                            <button class="modal-close" id="closeModal">
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                                    <path d="M13 1L1 13M1 1L13 13" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        
+                        <div class="modal-body">
+
+                            <input type="hidden" id="selectedScheduleId" value="">
+                            <input type="hidden" id="selectedTariffId" value="">
+                            
+                            <div class="modal-course-info">
+                                <div class="course-main-info">
+                                    <div class="course-icon">
+                                        <img src="{% static 'main/img/icon/Symbol.png' %}" alt="">
+                                        
+                                    </div>
+                                    <div class="course-title">«{{ course.title }}» - <span id="modal-tariff-name"></span></div>
+                                </div>
+                                
+                                <div class="course-details-grid">
+                                    <div class="course-detail">
+                                        <div class="detail-label">Формат</div>
+                                        <div class="detail-value" id="formatValue">Онлайн</div>
+                                    </div>
+                                    <div class="course-detail">
+                                        <div class="detail-label">Длительность</div>
+                                        <div class="detail-value" id="modalCourseDuration">{{ course.duration_hours }} часа</div>
+                                    </div>
+                                    <div class="course-detail">
+                                        <div class="detail-label">Уровень</div>
+                                        <div class="detail-value" id="modalCourseLevel">{{ course.get_level_display }}</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="course-price-section">  
+                                    <div class="course-price" id="modalCoursePrice">{{ tariff.price }} ₽</div>
+
+                                </div>
+                                
+                            </div>
+                            
+                            
+                            <div class="modal-section">
+                                <div class="section-title">
+                                    <img src="{% static 'main/img/icon/online-home.png' %}" alt="">
+                                    <span>Выберите формат обучения</span>
+                                </div>
+                                <div class="format-selector">
+                                    <div class="format-option format-selected" data-format="online">
+                                        <img src="{% static 'main/img/icon/online.png' %}" alt="">
+                                        <div class="format-info">
+                                            <div class="format-name">Онлайн</div>
+                                            <div class="format-description">Дистанционно</div>
+                                        </div>
+                                        <div class="format-check">
+                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                <path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#CE9D52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="format-option" data-format="offline">
+                                        <img src="{% static 'main/img/icon/home.png' %}" alt="">
+                                        <div class="format-info">
+                                            <div class="format-name">Офлайн</div>
+                                            <div class="format-description">В нашей школе</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            
+                                
+                            <div id="calendarSection" class="modal-section calendar-section">
+                                <div class="section-title">
+                                    <img src="{% static 'main/img/icon/calendar.png' %}" alt="">
+                                    <span>Выберите дату начала</span>
+                                </div>
+                                <div class="info-message" style="padding: 15px; background: #f9f9f9; border-radius: 8px; text-align: center;">
+                                    <p style="margin: 0; color: #666;">После оформления заказа с вами свяжется администратор для выбора удобной даты начала занятий.</p>
+                                </div>
+                                <input type="hidden" id="selectedScheduleId" value="">
+                            </div>
+
+                            <div class="modal-section">
+                                <div class="section-title">
+                                    <img src="{% static 'main/img/icon/payment.png' %}" alt="">
+                                    <span>Способ оплаты</span>
+                                </div>
+                                <div class="payment-options">
+                                    <div class="payment-option payment-selected">
+                                        <div class="payment-icon">
+                                    
+                                            <img src="{% static 'main/img/icon/bank.png' %}" alt="">
+                                        </div>
+                                        <div class="payment-info">
+                                            <div class="payment-name">Банковская карта</div>
+                                            <div class="payment-description">Visa, Mastercard, Мир</div>
+                                        </div>
+                                        <div class="payment-check">
+                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                <path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#CE9D52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="payment-option">
+                                        <div class="payment-icon">
+                                            <img src="{% static 'main/img/icon/sbp.png' %}" alt="">
+                                            
+                                        </div>
+                                        <div class="payment-info">
+                                            <div class="payment-name">СБП (Система быстрых платежей)</div>
+                                            <div class="payment-description">Оплата по QR-коду</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="payment-option">
+                                        <div class="payment-icon">
+                                            <img src="{% static 'main/img/icon/ras.png' %}" alt="">
+                                        </div>
+                                        <div class="payment-info">
+                                            <div class="payment-name">Рассрочка</div>
+                                            <div class="payment-description">Без процентов на 3 месяца</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="agreement-box">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" 
+                                    value="online" 
+                                    name="format" 
+                                    class="checkbox-input"
+                                    required>
+                                    <span class="checkbox-custom"></span>
+                                    <div class="agreement-text">
+                                        Я согласен с условиями <a href="#" class="agreement-link">договора-оферты</a> и даю согласие на обработку персональных данных
+                                    </div>
+                                </label>
+                                
+                            </div>
+                            
+                            <button class="submit-order-btn btn--gold">
+                                <img src="{% static 'main/img/icon/basket.png' %}" alt="">
+                                <span class="submit-text"></span>
+                            </button>
+                            
+                            <div class="info-notice" id="infoMessage">
+                                <img src="{% static 'main/img/icon/messege.png' %}" alt="">
+                                <span class="info-text">Доступ к курсу будет отправлен на указанный email</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+    
+            </div>
+        </div>
+    </section>
+</div>
+  
+{% endblock content %}

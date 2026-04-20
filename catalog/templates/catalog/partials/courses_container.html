@@ -1,0 +1,62 @@
+    {% load static %}
+
+        <div  id="catalog-start">
+            <div class="catalog-content">
+                <div class="courses-grid">
+                    {% for course in courses %}
+                    <article class="course-card">
+                        <div class="course-image">
+                            <img src="{{ course.main_image.url }}" alt="{{ course.title }}">
+                        </div>
+                        
+                        <div class="course-info">
+                            
+                            <h3 class="course-title">{{ course.title }}</h3>
+                            <p class="course-description">{{ course.short_description }}</p>
+                            
+                            <div class="course-tags">
+                                
+                                {% if course.duration_hours %}
+                                
+                                {% endif %}
+                            </div>
+                            
+                            <div class="course-footer">
+                                <div class="course-price">
+                                    {% if course.get_min_price > 0 %}
+                                    от {{ course.get_min_price|floatformat:0 }} ₽
+                                    {% else %}
+                                    Цена по запросу
+                                    {% endif %}
+                                </div>
+                                {% if course.course_type == 'trainer' %}
+                                    <a href="{% url 'for_trainers' %}" >
+                                        <button class="btn--gold course-detail-btn">
+                                            Подробнее
+                                        </button>
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'course_detail' slug=course.slug %}">
+                                        <button class="btn--gold course-detail-btn">
+                                            Подробнее
+                                        </button>
+                                    </a>
+                                {% endif %}
+                                
+                            </div>
+                        </div>
+                    </article>
+                    {% empty %}
+                    <div class="no-results" style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                        <h3>Курсы не найдены</h3>
+                        <p>Попробуйте изменить параметры фильтрации</p>
+                        <button class="btn--gold no-results-btn">
+                            <a href="?" class="no-results-a">Сбросить фильтры</a>
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+<input type="hidden" name="anchor" value="catalog-start" id="anchorInput">

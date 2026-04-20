@@ -1,0 +1,82 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="main-content legal-page">
+    <article class="legal-article">
+        <h1 class="legal-article__title">Направления обучения</h1>
+        <p class="legal-article__updated">Выберите путь, который подходит вам по целям и опыту.</p>
+
+        <section class="legal-section">
+            <h2>Для практикующих и будущих мастеров</h2>
+            <p>
+                Программы «Для мастеров» рассчитаны на тех, кто хочет
+                освоить ремесло и начать работать с клиентами: визаж,
+                трихология, массаж, косметология. В каждом курсе —
+                технология, практика на моделях и обратная связь куратора.
+            </p>
+            {% if master_courses %}
+            <ul>
+                {% for course in master_courses %}
+                <li>
+                    <a href="{% url 'course_detail' course.slug %}">
+                        {{ course.title }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            <p style="margin-top: 16px;">
+                <a href="{% url 'for_masters' %}">Смотреть все курсы для мастеров →</a>
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>Для преподавателей и тренеров</h2>
+            <p>
+                Программы «Для тренеров» — для мастеров, которые готовы
+                преподавать. Разбираем методику, построение курса,
+                живые мастер-классы, юридическую сторону и оформление
+                авторского продукта.
+            </p>
+            {% if trainer_courses %}
+            <ul>
+                {% for course in trainer_courses %}
+                <li>
+                    <a href="{% url 'course_detail' course.slug %}">
+                        {{ course.title }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            <p style="margin-top: 16px;">
+                <a href="{% url 'for_trainers' %}">Смотреть все курсы для тренеров →</a>
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>Бесплатный мини-курс</h2>
+            <p>
+                Если вы ещё выбираете направление — начните с бесплатного
+                мини-курса по уходовой косметике: четыре урока с теорией
+                и тестами, прогресс сохраняется в личном кабинете.
+            </p>
+            <p style="margin-top: 8px;">
+                <a href="{% url 'free_course:index' %}">Открыть мини-курс →</a>
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>Не знаете, с чего начать?</h2>
+            <p>
+                Оставьте заявку на бесплатную консультацию на
+                <a href="{% url 'index' %}#contact">главной странице</a> —
+                мы подберём программу под ваши цели, опыт и график.
+                Или напишите в чат поддержки — значок сообщения в правом
+                нижнем углу сайта.
+            </p>
+        </section>
+    </article>
+</div>
+{% endblock content %}

@@ -1,0 +1,1230 @@
+[
+{
+  "model": "main.consultationrequest",
+  "pk": 1,
+  "fields": {
+    "full_name": "Тестовый Тест",
+    "phone": "+79001234567",
+    "contact_method": "vk",
+    "consent": true,
+    "created_at": "2026-04-14T16:49:37.080Z",
+    "is_processed": false
+  }
+},
+{
+  "model": "users.customuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$9rKEvEt4gYwEaVGYlv5FwC$mPPunboYicI5eBgiGjyIad7E/okZ/YXKjzVltM1/fd8=",
+    "last_login": "2026-04-14T15:31:51.296Z",
+    "is_superuser": true,
+    "username": "admin",
+    "first_name": "",
+    "last_name": "",
+    "email": "admin@example.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-04-14T15:29:40.316Z",
+    "role": "admin",
+    "phone": "+70000000000",
+    "full_name": "Администратор",
+    "avatar": "",
+    "bio": null,
+    "city": null,
+    "vk_url": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.customuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$M3QwfgDpMtl7KVEpsBWZAi$TP0ZQLxtS25G44RKaMHHFFg0whi8IoytLJ5F3dVBQ1w=",
+    "last_login": "2026-04-15T18:33:08.086Z",
+    "is_superuser": false,
+    "username": "user_9991234567",
+    "first_name": "",
+    "last_name": "",
+    "email": "audit_new@test.local",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-04-15T18:33:06.290Z",
+    "role": "client",
+    "phone": "+79991234567",
+    "full_name": "Аудит Новичок",
+    "avatar": "",
+    "bio": null,
+    "city": null,
+    "vk_url": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.customuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$bEnSzB2kVBDVuyFCsTKqsm$/domJwrgmH/fvrzTW7VO4IqhQFqaWGGUAj2HgxLbJHs=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "demo_client",
+    "first_name": "",
+    "last_name": "",
+    "email": "demo_client@test.local",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-04-16T09:37:18.601Z",
+    "role": "client",
+    "phone": "+79000000011",
+    "full_name": "Анна Иванова",
+    "avatar": "",
+    "bio": null,
+    "city": null,
+    "vk_url": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.customuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$r3s6H9Ro2qmzarlq0TvgSK$JcQX+AqGY2j1ZOA4dy5JON2oHHCni3pjayzP0Ayiu/0=",
+    "last_login": "2026-04-16T09:48:22.715Z",
+    "is_superuser": false,
+    "username": "demo_teacher",
+    "first_name": "",
+    "last_name": "",
+    "email": "demo_teacher@test.local",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-04-16T09:37:19.100Z",
+    "role": "teacher",
+    "phone": "+79000000012",
+    "full_name": "Мария Петрова",
+    "avatar": "",
+    "bio": null,
+    "city": null,
+    "vk_url": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.customuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$mLbFTQo3t5GDjK9GTH17VC$tz53bPnl/ZBPGujaIMfRHJ1Z+XnTK2E3d3owNXMTc6w=",
+    "last_login": "2026-04-16T09:39:15.349Z",
+    "is_superuser": true,
+    "username": "demo_admin",
+    "first_name": "",
+    "last_name": "",
+    "email": "demo_admin@test.local",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-04-16T09:37:19.597Z",
+    "role": "guest",
+    "phone": "",
+    "full_name": "Светлана Иванова",
+    "avatar": "",
+    "bio": null,
+    "city": null,
+    "vk_url": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 32,
+  "fields": {
+    "title": "Демо: Визаж онлайн",
+    "slug": "demo-visazh-online",
+    "course_type": "master",
+    "short_description": "Онлайн-программа по макияжу для начинающих мастеров. 40 академических часов, разбор работ куратором.",
+    "full_description": "Курс подойдёт тем, кто впервые берёт в руки кисти и хочет выстроить базовую технологию макияжа — от подготовки кожи до коррекции формы лица. Вся теория в видео, все практики — на собственных моделях с обратной связью куратора в течение 48 часов. По итогам курса ученик собирает портфолио из пяти работ и получает сертификат ООО «ПОЭТИКА-МЕДИКАЛ».",
+    "program": "Подготовка и санитария\n- Санитарные нормы и рабочее место визажиста\n- Инструменты, кисти, спонжи, уход за ними\n- Гигиена, дезинфекция, работа с разным типом кожи\nОсновы декоративной косметики\n- Типы кожи и подготовка перед макияжем\n- Колористика и подбор тонального средства\n- Хайлайтеры, румяна, контуринг\nАрхитектура лица\n- Форма лица и коррекция тоном\n- Брови: прорисовка, цвет, окрашивание\n- Губы: контур, стойкость, подбор оттенка\nТехники макияжа\n- Дневной макияж\n- Вечерний smoky\n- Свадебный и фотомакияж с учётом освещения\nПортфолио и соцсети\n- Композиция фотосессии и подбор моделей\n- Оформление Instagram и Telegram\n- Работа с первыми клиентами и ценообразование",
+    "total_classes": 8,
+    "category": null,
+    "format": "online",
+    "level": "beginner",
+    "duration_hours": 40,
+    "main_image": "courses/demo-online.jpg",
+    "is_active": true,
+    "is_featured": false,
+    "getcourse_link": "https://getcourse.example.com/demo-makeup",
+    "created_at": "2026-04-16T09:37:20.107Z",
+    "updated_at": "2026-04-16T09:37:20.107Z",
+    "show_on_homepage": true,
+    "home_page_order": 0
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 33,
+  "fields": {
+    "title": "Демо: Трихология офлайн",
+    "slug": "demo-trihologia-offline",
+    "course_type": "master",
+    "short_description": "Пятидневный офлайн-интенсив в студии на Арбате. Только практика — диагностика кожи головы, подбор ухода, массаж.",
+    "full_description": "Курс рассчитан на практикующих парикмахеров и косметологов, которые хотят расширить услугу до полноценной трихологической консультации. Пять учебных дней по 6 часов — работа в парах и с приглашёнными моделями под наблюдением преподавателя.",
+    "program": "Диагностика\n- Анатомия и физиология кожи головы\n- Работа с трихоскопом\n- Опрос клиента, выявление жалоб\nОсновные состояния\n- Перхоть и виды себореи\n- Выпадение и типы алопеции\n- Чувствительная кожа и раздражения\nСредства и уход\n- Ампулы и сыворотки\n- Пилинги и маски\n- Индивидуальные схемы ухода\nПроцедуры в студии\n- Техника трихологического массажа\n- Глубокое очищение\n- Коррекция плана ухода\nРабота с клиентом\n- Карта клиента и фиксация результатов\n- Повторные визиты и контроль динамики\n- Рекомендации по домашнему уходу",
+    "total_classes": 5,
+    "category": null,
+    "format": "offline",
+    "level": "intermediate",
+    "duration_hours": 32,
+    "main_image": "courses/demo-offline.jpg",
+    "is_active": true,
+    "is_featured": false,
+    "getcourse_link": "",
+    "created_at": "2026-04-16T09:37:20.131Z",
+    "updated_at": "2026-04-16T09:37:20.131Z",
+    "show_on_homepage": true,
+    "home_page_order": 0
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 34,
+  "fields": {
+    "title": "Демо: Тренер-методист (гибрид)",
+    "slug": "demo-trener-gibrid",
+    "course_type": "trainer",
+    "short_description": "Гибридная программа для тех, кто хочет преподавать бьюти-дисциплины. Онлайн-теория и два офлайн-мастер-класса.",
+    "full_description": "Курс объединяет методическую подготовку (онлайн) и практические офлайн-сессии. Ученик учится разбивать свой опыт на блоки, формулировать учебные цели, писать программу обучения и выходить к аудитории — от видео-урока до живого мастер-класса.",
+    "program": "Роль тренера\n- Кого и чему учить, поиск своей ниши\n- Формулирование оффера\n- Позиционирование и личный бренд\nМетодика обучения\n- Цели, задачи, измеримые критерии\n- Разминка, теория, практика, рефлексия\n- Домашние задания и обратная связь\nФорматы курсов\n- Видеоформат: свет, звук, монтаж\n- Офлайн-формат: аудитория, оборудование, расписание\n- Гибридные программы: сочетание форматов\nОрганизация и юриспруденция\n- Помещение, техника, расходные материалы\n- Лицензирование и договоры с учениками\n- Налоги, самозанятость, ИП, ООО\nЖивые мастер-классы\n- Мастер-класс №1: разбор подготовленного занятия\n- Мастер-класс №2: проведение демо-урока с аудиторией\n- Анализ записи, работа над ошибками",
+    "total_classes": 12,
+    "category": null,
+    "format": "mixed",
+    "level": "advanced",
+    "duration_hours": 60,
+    "main_image": "courses/demo-mixed.jpg",
+    "is_active": true,
+    "is_featured": false,
+    "getcourse_link": "https://getcourse.example.com/demo-trainer",
+    "created_at": "2026-04-16T09:37:20.133Z",
+    "updated_at": "2026-04-16T09:37:20.133Z",
+    "show_on_homepage": false,
+    "home_page_order": 0
+  }
+},
+{
+  "model": "catalog.tariff",
+  "pk": 40,
+  "fields": {
+    "course": 32,
+    "name": "Стандарт",
+    "price": 15000,
+    "old_price": 20000,
+    "features": "Доступ к видео на 12 месяцев\nПисьменная обратная связь куратора\nДоступ в чат потока\nСертификат о прохождении",
+    "results": "Портфолио из 5 работ\nБазовая технология дневного и вечернего макияжа\nСобственная палитра рабочих средств\nГотовность принимать первых клиентов",
+    "is_featured": false,
+    "tariff_type": "standard",
+    "order": 0
+  }
+},
+{
+  "model": "catalog.tariff",
+  "pk": 41,
+  "fields": {
+    "course": 32,
+    "name": "Премиум",
+    "price": 25000,
+    "old_price": null,
+    "features": "Всё, что входит в «Стандарт»\nПерсональный куратор на связи 5 дней в неделю\nГолосовой разбор каждой практики\nДва индивидуальных Zoom-созвона",
+    "results": "Портфолио из 10 работ\nПродвинутые техники (glass-skin, графика век, вечерний образ)\nНавык ведения клиента от консультации до повторной записи\nСертификат с отметкой об углублённой программе",
+    "is_featured": true,
+    "tariff_type": "premium",
+    "order": 0
+  }
+},
+{
+  "model": "catalog.tariff",
+  "pk": 42,
+  "fields": {
+    "course": 33,
+    "name": "Базовый",
+    "price": 28000,
+    "old_price": null,
+    "features": "5 учебных дней по 6 часов в студии\nРаздаточный материал и рабочая тетрадь\nДоступ в общий чат группы\nСертификат о прохождении",
+    "results": "Уверенная диагностика состояния кожи головы\nСобственный протокол трихологической процедуры\nКарта клиента, готовая к использованию в работе\nНавык работы с трихоскопом",
+    "is_featured": false,
+    "tariff_type": "standard",
+    "order": 0
+  }
+},
+{
+  "model": "catalog.tariff",
+  "pk": 43,
+  "fields": {
+    "course": 34,
+    "name": "Полный",
+    "price": 45000,
+    "old_price": null,
+    "features": "Онлайн-блок — 8 видео-уроков и методические материалы\nДва офлайн-мастер-класса в студии\nИндивидуальный наставник на весь курс\nРазбор домашних заданий и итогового мастер-класса\nСертификат тренера-методиста",
+    "results": "Собственная методическая программа курса\nГотовый шаблон договора и офферной страницы\nОпыт проведения двух живых занятий\nНавык выстраивать обратную связь и план развития ученика",
+    "is_featured": false,
+    "tariff_type": "premium",
+    "order": 0
+  }
+},
+{
+  "model": "catalog.globalfaq",
+  "pk": 7,
+  "fields": {
+    "question_type": "general",
+    "question": "Как проходит обучение в Beauty School?",
+    "answer": "Онлайн-курсы построены на видео-уроках с пожизненным доступом и обратной связью куратора. Офлайн-программы проходят в студии на Арбате: шесть учебных часов в день в составе небольшой группы. Гибридные курсы совмещают теорию онлайн и практику в студии.",
+    "order": 900,
+    "is_active": true
+  }
+},
+{
+  "model": "catalog.globalfaq",
+  "pk": 8,
+  "fields": {
+    "question_type": "general",
+    "question": "Какой документ я получу по окончании?",
+    "answer": "По каждой завершённой программе выдаётся сертификат центра. Для курсов, предусматривающих дополнительное профессиональное образование, дополнительно оформляется диплом государственного образца с регистрацией в ФИС ФРДО.",
+    "order": 901,
+    "is_active": true
+  }
+},
+{
+  "model": "catalog.globalfaq",
+  "pk": 9,
+  "fields": {
+    "question_type": "general",
+    "question": "Можно ли оплатить обучение в рассрочку?",
+    "answer": "Да. Доступна рассрочка без процентов на 2–3 платежа на любом тарифе. Первый платёж вносится при оформлении, остальные — по графику, согласованному с менеджером.",
+    "order": 902,
+    "is_active": true
+  }
+},
+{
+  "model": "catalog.globalfaq",
+  "pk": 10,
+  "fields": {
+    "question_type": "master",
+    "question": "Подойдёт ли курс, если у меня нет опыта в бьюти?",
+    "answer": "Базовые программы для мастеров начинаются «с нуля»: мы даём теорию, санитарные нормы и ведём ученика через все отработки под присмотром куратора. Предыдущий опыт желателен, но не обязателен.",
+    "order": 903,
+    "is_active": true
+  }
+},
+{
+  "model": "catalog.globalfaq",
+  "pk": 11,
+  "fields": {
+    "question_type": "master",
+    "question": "Что входит в тариф «Премиум»?",
+    "answer": "В Премиум добавляются персональный куратор на весь курс, индивидуальные Zoom-разборы работ и расширенное портфолио. Подробный перечень виден на странице каждого курса в блоке «Тарифы».",
+    "order": 904,
+    "is_active": true
+  }
+},
+{
+  "model": "catalog.globalfaq",
+  "pk": 12,
+  "fields": {
+    "question_type": "trainer",
+    "question": "Нужен ли опыт преподавания, чтобы пойти на «Тренер-методист»?",
+    "answer": "Нет, программа рассчитана на практикующих мастеров, которые ещё не преподают. В первом блоке мы разбираем методику с нуля, а в двух офлайн-мастер-классах — закрепляем её на живой аудитории.",
+    "order": 905,
+    "is_active": true
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 32,
+  "fields": {
+    "user": [
+      "demo_client"
+    ],
+    "course": 32,
+    "tariff": 40,
+    "order_number": "ORD-2026-00001",
+    "amount": "15000.00",
+    "status": "paid",
+    "format_type": "online",
+    "payment_method": "card",
+    "created_at": "2026-04-16T09:37:20.137Z",
+    "paid_at": "2026-04-13T09:37:20.135Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 33,
+  "fields": {
+    "user": [
+      "demo_client"
+    ],
+    "course": 34,
+    "tariff": 43,
+    "order_number": "ORD-2026-00033",
+    "amount": "45000.00",
+    "status": "paid",
+    "format_type": "mixed",
+    "payment_method": "card",
+    "created_at": "2026-04-16T09:37:20.142Z",
+    "paid_at": "2026-02-15T09:37:20.142Z"
+  }
+},
+{
+  "model": "orders.usercourse",
+  "pk": 22,
+  "fields": {
+    "user": [
+      "demo_client"
+    ],
+    "is_completed": false,
+    "tariff": 40,
+    "total_lessons": 8,
+    "completed_lessons_count": 3,
+    "total_classes": 8,
+    "completed_classes": 3,
+    "offline_start_date": null,
+    "offline_start_time": null,
+    "offline_end_time": null,
+    "offline_location": null,
+    "offline_teacher": null,
+    "offline_notes": null,
+    "course": 32,
+    "order": 32,
+    "started_at": "2026-04-16T09:37:20.140Z",
+    "completed_at": null
+  }
+},
+{
+  "model": "orders.usercourse",
+  "pk": 23,
+  "fields": {
+    "user": [
+      "demo_client"
+    ],
+    "is_completed": true,
+    "tariff": 43,
+    "total_lessons": 12,
+    "completed_lessons_count": 12,
+    "total_classes": 12,
+    "completed_classes": 12,
+    "offline_start_date": null,
+    "offline_start_time": null,
+    "offline_end_time": null,
+    "offline_location": null,
+    "offline_teacher": null,
+    "offline_notes": null,
+    "course": 34,
+    "order": 33,
+    "started_at": "2026-04-16T09:37:20.144Z",
+    "completed_at": "2026-04-11T09:37:20.143Z"
+  }
+},
+{
+  "model": "reviews.review",
+  "pk": 27,
+  "fields": {
+    "user": [
+      "demo_client"
+    ],
+    "course": 34,
+    "rating": 5,
+    "text": "Отличный курс! Преподаватель объясняет понятно.",
+    "is_approved": true,
+    "is_visible_on_main": true,
+    "created_at": "2026-04-16T09:37:20.228Z",
+    "approved_at": "2026-04-13T09:37:20.228Z"
+  }
+},
+{
+  "model": "reviews.review",
+  "pk": 28,
+  "fields": {
+    "user": [
+      "demo_client"
+    ],
+    "course": 32,
+    "rating": 4,
+    "text": "Хороший курс, но хотелось бы больше практики (на модерации).",
+    "is_approved": false,
+    "is_visible_on_main": false,
+    "created_at": "2026-04-16T09:37:23.011Z",
+    "approved_at": null
+  }
+},
+{
+  "model": "schedules.scheduleslot",
+  "pk": 25,
+  "fields": {
+    "course": 33,
+    "date": "2026-04-18",
+    "start_time": "10:00:00",
+    "end_time": "14:00:00",
+    "location": "Студия «Арбат», Москва, ул. Арбат 15",
+    "teacher": "Мария Петрова",
+    "teacher_user": [
+      "demo_teacher"
+    ],
+    "max_students": 6,
+    "current_students": 0,
+    "status": "active",
+    "created_at": "2026-04-16T09:37:20.224Z",
+    "updated_at": "2026-04-16T09:37:20.224Z"
+  }
+},
+{
+  "model": "schedules.scheduleslot",
+  "pk": 26,
+  "fields": {
+    "course": 33,
+    "date": "2026-04-21",
+    "start_time": "10:00:00",
+    "end_time": "14:00:00",
+    "location": "Студия «Арбат», Москва, ул. Арбат 15",
+    "teacher": "Мария Петрова",
+    "teacher_user": [
+      "demo_teacher"
+    ],
+    "max_students": 6,
+    "current_students": 0,
+    "status": "active",
+    "created_at": "2026-04-16T09:37:20.226Z",
+    "updated_at": "2026-04-16T09:37:20.226Z"
+  }
+},
+{
+  "model": "schedules.scheduleslot",
+  "pk": 27,
+  "fields": {
+    "course": 34,
+    "date": "2026-04-25",
+    "start_time": "10:00:00",
+    "end_time": "14:00:00",
+    "location": "Студия «Арбат», Москва, ул. Арбат 15",
+    "teacher": "Мария Петрова",
+    "teacher_user": [
+      "demo_teacher"
+    ],
+    "max_students": 6,
+    "current_students": 0,
+    "status": "active",
+    "created_at": "2026-04-16T09:37:20.227Z",
+    "updated_at": "2026-04-16T09:37:20.227Z"
+  }
+},
+{
+  "model": "free_course.freelesson",
+  "pk": 1,
+  "fields": {
+    "order": 1,
+    "title": "Нормальная кожа: база ухода",
+    "slug": "normal-skin",
+    "short_description": "Как узнать нормальный тип, какие средства подойдут и почему «ничего не чувствую» — это тоже ответ.",
+    "theory_text": "Нормальная кожа — самый сбалансированный тип. Поры почти не видны, блеска нет, но и ощущения стянутости после умывания тоже. Такая кожа хорошо переносит большинство косметических ингредиентов, поэтому клиентам с этим типом проще подбирать линейку.\n\nБазовая программа: мягкое очищение утром и вечером (молочко или гель с нейтральным pH), увлажняющий крем с гиалуроновой кислотой или глицерином, а также SPF 30+ каждый день, даже зимой. Раз в неделю — деликатный пилинг с AHA-кислотами 5–8%.\n\nОшибка, которую совершают даже мастера: «раз кожа нормальная — можно ничего не делать». Это не так: без увлажнения и защиты от УФ нормальная кожа быстро переходит в обезвоженную и теряет упругость. Уход нужен — просто он может быть минималистичным.",
+    "test_intro": "Проверим, что вы уловили суть.",
+    "pass_threshold": 60
+  }
+},
+{
+  "model": "free_course.freelesson",
+  "pk": 2,
+  "fields": {
+    "order": 2,
+    "title": "Сухая кожа: восстанавливаем барьер",
+    "slug": "dry-skin",
+    "short_description": "Почему «сухая» — не всегда диагноз, а иногда состояние, и как выбирать кремы, чтобы не сделать хуже.",
+    "theory_text": "Сухая кожа склонна к стянутости, шелушениям и раннему появлению мелких морщин. Часто у неё ослаблен липидный барьер — то есть нарушен верхний защитный слой, и кожа буквально теряет влагу в окружающую среду.\n\nГлавные помощники: церамиды, сквалан, масла (жожоба, ши), мочевина в концентрации до 10%, пантенол. Очищать такую кожу нужно мягкими эмульсиями без сульфатов, а после умывания наносить средства на слегка влажную кожу — так увлажняющие компоненты удерживают воду эффективнее.\n\nЧего избегать: пенки с SLS, горячей воды, агрессивных спиртовых тоников и пилингов чаще одного раза в 10–14 дней. И помните: сухость — не всегда тип кожи. Часто это «обезвоженность» у нормальной или даже жирной кожи, и тогда решается увлажнением, а не плотным маслом.",
+    "test_intro": "Понять сухую кожу — значит понять её барьер.",
+    "pass_threshold": 60
+  }
+},
+{
+  "model": "free_course.freelesson",
+  "pk": 3,
+  "fields": {
+    "order": 3,
+    "title": "Жирная кожа: работа с себумом",
+    "slug": "oily-skin",
+    "short_description": "Как не пересушить и не спровоцировать ещё больше жирного блеска. Рабочие активные ингредиенты для жирного типа.",
+    "theory_text": "Жирная кожа вырабатывает избыток себума. Поры расширены, характерен блеск в Т-зоне, чаще встречаются чёрные точки и воспаления. Это не болезнь, а особенность, и цель ухода — не «высушить», а нормализовать работу сальных желёз.\n\nЭффективные активы: ниацинамид 5–10% (балансирует себум и сокращает видимость пор), салициловая кислота 0,5–2% (BHA, очищает поры изнутри), азелаиновая кислота (снимает воспаление), цинк. Увлажняющий крем нужен обязательно — сухая и обезвоженная жирная кожа вырабатывает себум ещё активнее.\n\nЧего не делать: умываться горячей водой, пользоваться пенками с SLS ежедневно, применять агрессивные скрабы. Спирт — только в точечных средствах и с оглядкой: он краткосрочно матирует, но в перспективе провоцирует обезвоженность.",
+    "test_intro": "Ключевой принцип: не пересушивать.",
+    "pass_threshold": 60
+  }
+},
+{
+  "model": "free_course.freelesson",
+  "pk": 4,
+  "fields": {
+    "order": 4,
+    "title": "Комбинированная кожа: разные зоны — разный уход",
+    "slug": "combination-skin",
+    "short_description": "Самый частый тип. Где нужна лёгкая текстура, а где — насыщенный крем, и как перестать пытаться подобрать «одно средство на всё».",
+    "theory_text": "Комбинированная кожа сочетает жирность в Т-зоне (лоб, нос, подбородок) и нормальную или даже сухую кожу на щеках. Это самый распространённый тип, но и самый «капризный» в подборе средств: то, что хорошо сработает на щеках, может закупорить лоб.\n\nСтратегия — зонирование. В Т-зоне используют лёгкие гели с ниацинамидом или BHA, на щеки — более питательные кремы с церамидами и пантенолом. Очищение одно — мягкая эмульсия или гель без SLS. Пилинги — с оглядкой: если на щеках сухость, не трогаем их кислотами, а работаем только по Т-зоне.\n\nГлавная ошибка — искать «универсальное средство». Нормально иметь два крема и наносить их на разные зоны. Это не усложнение ухода, а точная настройка.",
+    "test_intro": "Финальный тест мини-курса — самый практичный.",
+    "pass_threshold": 60
+  }
+},
+{
+  "model": "free_course.freequestion",
+  "pk": 1,
+  "fields": {
+    "lesson": 1,
+    "order": 1,
+    "text": "Какой признак, скорее всего, говорит о нормальном типе кожи?"
+  }
+},
+{
+  "model": "free_course.freequestion",
+  "pk": 2,
+  "fields": {
+    "lesson": 1,
+    "order": 2,
+    "text": "Что обязательно должно быть в базовом уходе за нормальной кожей?"
+  }
+},
+{
+  "model": "free_course.freequestion",
+  "pk": 3,
+  "fields": {
+    "lesson": 1,
+    "order": 3,
+    "text": "С какой периодичностью безопасно делать лёгкий AHA-пилинг дома?"
+  }
+},
+{
+  "model": "free_course.freequestion",
+  "pk": 4,
+  "fields": {
+    "lesson": 2,
+    "order": 1,
+    "text": "Какой ингредиент помогает восстановить липидный барьер?"
+  }
+},
+{
+  "model": "free_course.freequestion",
+  "pk": 5,
+  "fields": {
+    "lesson": 2,
+    "order": 2,
+    "text": "Почему важно наносить крем на слегка влажную кожу?"
+  }
+},
+{
+  "model": "free_course.freequestion",
+  "pk": 6,
+  "fields": {
+    "lesson": 2,
+    "order": 3,
+    "text": "Что НЕ рекомендовано для сухой кожи?"
+  }
+},
+{
+  "model": "free_course.freequestion",
+  "pk": 7,
+  "fields": {
+    "lesson": 2,
+    "order": 4,
+    "text": "Клиент жалуется на шелушения, но себум в Т-зоне есть. Что это?"
+  }
+},
+{
+  "model": "free_course.freequestion",
+  "pk": 8,
+  "fields": {
+    "lesson": 3,
+    "order": 1,
+    "text": "Какой ингредиент очищает поры изнутри и работает с жирной кожей?"
+  }
+},
+{
+  "model": "free_course.freequestion",
+  "pk": 9,
+  "fields": {
+    "lesson": 3,
+    "order": 2,
+    "text": "Почему жирной коже нужен увлажняющий крем?"
+  }
+},
+{
+  "model": "free_course.freequestion",
+  "pk": 10,
+  "fields": {
+    "lesson": 3,
+    "order": 3,
+    "text": "Что лучше делать клиенту с жирной кожей?"
+  }
+},
+{
+  "model": "free_course.freequestion",
+  "pk": 11,
+  "fields": {
+    "lesson": 4,
+    "order": 1,
+    "text": "Что характерно для комбинированной кожи?"
+  }
+},
+{
+  "model": "free_course.freequestion",
+  "pk": 12,
+  "fields": {
+    "lesson": 4,
+    "order": 2,
+    "text": "Какой крем лучше для щёк при комбинированном типе?"
+  }
+},
+{
+  "model": "free_course.freequestion",
+  "pk": 13,
+  "fields": {
+    "lesson": 4,
+    "order": 3,
+    "text": "Как работать с пилингом при комбинированной коже?"
+  }
+},
+{
+  "model": "free_course.freequestion",
+  "pk": 14,
+  "fields": {
+    "lesson": 4,
+    "order": 4,
+    "text": "Что считается нормальным подходом к уходу?"
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 1,
+  "fields": {
+    "question": 1,
+    "text": "Поры расширены в Т-зоне, лоб блестит к обеду",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 2,
+  "fields": {
+    "question": 1,
+    "text": "После умывания нет стянутости и видимого блеска",
+    "is_correct": true
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 3,
+  "fields": {
+    "question": 1,
+    "text": "На щеках часто появляются шелушения",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 4,
+  "fields": {
+    "question": 1,
+    "text": "Кожа чешется после нанесения любых средств",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 5,
+  "fields": {
+    "question": 2,
+    "text": "Скраб с крупными абразивами каждый день",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 6,
+  "fields": {
+    "question": 2,
+    "text": "Только мицеллярная вода без смывания",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 7,
+  "fields": {
+    "question": 2,
+    "text": "Увлажняющий крем и SPF 30+ в дневное время",
+    "is_correct": true
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 8,
+  "fields": {
+    "question": 2,
+    "text": "Крем с ретинолом 1% с первого применения",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 9,
+  "fields": {
+    "question": 3,
+    "text": "Каждый день утром и вечером",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 10,
+  "fields": {
+    "question": 3,
+    "text": "Один раз в неделю",
+    "is_correct": true
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 11,
+  "fields": {
+    "question": 3,
+    "text": "Только раз в полгода",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 12,
+  "fields": {
+    "question": 3,
+    "text": "Никогда — нормальной коже пилинги вредны",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 13,
+  "fields": {
+    "question": 4,
+    "text": "Салициловая кислота 2%",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 14,
+  "fields": {
+    "question": 4,
+    "text": "Церамиды",
+    "is_correct": true
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 15,
+  "fields": {
+    "question": 4,
+    "text": "Спирт денатурат",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 16,
+  "fields": {
+    "question": 4,
+    "text": "Цинк в высокой концентрации",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 17,
+  "fields": {
+    "question": 5,
+    "text": "Он быстрее впитывается в поры",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 18,
+  "fields": {
+    "question": 5,
+    "text": "Увлажняющие компоненты удерживают воду эффективнее",
+    "is_correct": true
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 19,
+  "fields": {
+    "question": 5,
+    "text": "Это дезинфицирует кожу",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 20,
+  "fields": {
+    "question": 5,
+    "text": "Чтобы крема хватило на дольше",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 21,
+  "fields": {
+    "question": 6,
+    "text": "Очищающая эмульсия без сульфатов",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 22,
+  "fields": {
+    "question": 6,
+    "text": "Спиртовой тоник каждый день",
+    "is_correct": true
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 23,
+  "fields": {
+    "question": 6,
+    "text": "Крем с мочевиной 5–10%",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 24,
+  "fields": {
+    "question": 6,
+    "text": "Пилинг с AHA раз в 10–14 дней",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 25,
+  "fields": {
+    "question": 7,
+    "text": "Точно сухой тип кожи, нужен плотный крем",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 26,
+  "fields": {
+    "question": 7,
+    "text": "Вероятно обезвоженность — нужно усилить увлажнение",
+    "is_correct": true
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 27,
+  "fields": {
+    "question": 7,
+    "text": "Аллергия, нужен антигистамин",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 28,
+  "fields": {
+    "question": 7,
+    "text": "Нормальное состояние, ничего делать не надо",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 29,
+  "fields": {
+    "question": 8,
+    "text": "Глицерин",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 30,
+  "fields": {
+    "question": 8,
+    "text": "Салициловая кислота (BHA)",
+    "is_correct": true
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 31,
+  "fields": {
+    "question": 8,
+    "text": "Гиалуроновая кислота",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 32,
+  "fields": {
+    "question": 8,
+    "text": "Масло ши",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 33,
+  "fields": {
+    "question": 9,
+    "text": "Чтобы придать коже жирный блеск для «здорового» вида",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 34,
+  "fields": {
+    "question": 9,
+    "text": "Чтобы избежать обезвоженности и компенсаторной гиперсекреции себума",
+    "is_correct": true
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 35,
+  "fields": {
+    "question": 9,
+    "text": "Чтобы защитить от ультрафиолета",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 36,
+  "fields": {
+    "question": 9,
+    "text": "Увлажнять жирную кожу не нужно",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 37,
+  "fields": {
+    "question": 10,
+    "text": "Умываться горячей водой с агрессивной пенкой",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 38,
+  "fields": {
+    "question": 10,
+    "text": "Использовать мягкое очищение 2 раза в день и лёгкий гель-крем",
+    "is_correct": true
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 39,
+  "fields": {
+    "question": 10,
+    "text": "Протирать лицо спиртом 70% 3 раза в день",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 40,
+  "fields": {
+    "question": 10,
+    "text": "Никогда не наносить увлажнение",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 41,
+  "fields": {
+    "question": 11,
+    "text": "Одинаковое состояние по всему лицу",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 42,
+  "fields": {
+    "question": 11,
+    "text": "Жирность в Т-зоне и нормальная/сухая кожа на щеках",
+    "is_correct": true
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 43,
+  "fields": {
+    "question": 11,
+    "text": "Только сильное шелушение на лбу",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 44,
+  "fields": {
+    "question": 11,
+    "text": "Акне по всему лицу",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 45,
+  "fields": {
+    "question": 12,
+    "text": "Плотный матирующий гель с высокой долей спирта",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 46,
+  "fields": {
+    "question": 12,
+    "text": "Крем с церамидами и пантенолом",
+    "is_correct": true
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 47,
+  "fields": {
+    "question": 12,
+    "text": "Масло ши в чистом виде на всю щеку",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 48,
+  "fields": {
+    "question": 12,
+    "text": "Крем с ретинолом 1% каждый день",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 49,
+  "fields": {
+    "question": 13,
+    "text": "Наносить густо на всё лицо, включая сухие зоны",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 50,
+  "fields": {
+    "question": 13,
+    "text": "Только по Т-зоне, щёки не трогать, если там сухость",
+    "is_correct": true
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 51,
+  "fields": {
+    "question": 13,
+    "text": "Никогда не делать пилинг при комбинированной коже",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 52,
+  "fields": {
+    "question": 13,
+    "text": "Делать каждый день",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 53,
+  "fields": {
+    "question": 14,
+    "text": "Два разных крема на разные зоны лица",
+    "is_correct": true
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 54,
+  "fields": {
+    "question": 14,
+    "text": "Один универсальный крем для любой кожи",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 55,
+  "fields": {
+    "question": 14,
+    "text": "Полностью отказаться от крема",
+    "is_correct": false
+  }
+},
+{
+  "model": "free_course.freeanswer",
+  "pk": 56,
+  "fields": {
+    "question": 14,
+    "text": "Использовать детский крем утром и вечером",
+    "is_correct": false
+  }
+},
+{
+  "model": "chat.chatroom",
+  "pk": 14,
+  "fields": {
+    "user": [
+      "demo_admin"
+    ],
+    "created_at": "2026-04-16T09:39:15.642Z",
+    "last_message_at": null
+  }
+},
+{
+  "model": "chat.chatroom",
+  "pk": 15,
+  "fields": {
+    "user": [
+      "demo_teacher"
+    ],
+    "created_at": "2026-04-16T09:48:22.949Z",
+    "last_message_at": null
+  }
+},
+{
+  "model": "certificates.certificate",
+  "pk": 13,
+  "fields": {
+    "number": "BS-5526EA93",
+    "user_course": 23,
+    "pdf_file": "certificates/BS-5526EA93.pdf",
+    "issued_at": "2026-04-16T09:37:20.145Z",
+    "issued_by": [
+      "demo_admin"
+    ]
+  }
+}
+]

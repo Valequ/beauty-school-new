@@ -1,0 +1,43 @@
+{% load static %}
+
+<div class="reviews" id="otzyvy">
+    <div class="reviews_top">
+        <h2>Нам уже доверились <span class="benefits_title--accent">более 300 учеников</span>, и вот что они говорят</h2>
+        <div class="arrows">
+            <p class="arrows_rl">←</p>
+            <p class="arrows_rl">→</p>
+        </div>
+    </div>
+    
+    <div class="reviews_content">
+        {% for review in global_reviews %}
+        <div class="reviews1">
+            <div class="reviews_person">
+                {% if review.user.avatar %}
+                    <img src="{{ review.user.avatar.url }}" alt="{{ review.user.full_name }}" style="width: 60px; height: 60px; border-radius: 30px; object-fit: cover;">
+                {% else %}
+                    <img src="{% static 'main/img/icon/Avatar.png' %}" alt="Аватар" style="width: 60px; height: 60px; border-radius: 30px; object-fit: cover;">
+                {% endif %}
+                <div class="reviews_dara">
+                    <p class="fio">{{ review.user.full_name|default:review.user.username }}</p>
+                    <p class="training">Обучение: {{ review.course.title }}</p>
+                    <p class="stars">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                        {% endfor %}
+                    </p>
+                </div>
+            </div>
+            <p class="reviews_description">{{ review.text }}</p>
+        </div>
+        {% empty %}
+        <div class="reviews1 reviews1--empty">
+            <p class="reviews_description" style="text-align: center; color: #777;">
+                Отзывы наших учеников появятся здесь после модерации.
+                Если вы уже проходили обучение — оставьте свой отзыв
+                в личном кабинете, мы будем благодарны.
+            </p>
+        </div>
+        {% endfor %}
+    </div>
+</div>

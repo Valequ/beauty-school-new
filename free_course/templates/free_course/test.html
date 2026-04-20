@@ -1,0 +1,60 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="main-content">
+    <div class="free-crumbs">
+        <a href="{{ lesson.get_theory_url }}" class="free-crumbs__link">
+            <i class="fas fa-arrow-left"></i> К теории
+        </a>
+    </div>
+
+    <article class="free-article">
+        
+        <div class="free-article__head">
+            <span class="free-article__tag">Тест к уроку {{ lesson.order }}</span>
+            <h1 class="free-article__title">{{ lesson.title }}</h1>
+            {% if lesson.test_intro %}
+            <p class="free-article__lead">{{ lesson.test_intro }}</p>
+            {% endif %}
+            <p class="free-article__lead">
+                Для прохождения нужно набрать {{ lesson.pass_threshold }}% правильных ответов.
+            </p>
+        </div>
+
+        <form method="post"
+              action="{% url 'free_course:lesson_test_submit' slug=lesson.slug %}"
+              class="free-test-form">
+            {% csrf_token %}
+
+            {% for question in questions %}
+            <fieldset class="free-test-question">
+                <legend class="free-test-question__title">
+                    <span class="free-test-question__num">{{ forloop.counter }}.</span>
+                    {{ question.text }}
+                </legend>
+                <div class="free-test-question__answers">
+                    {% for answer in question.answers.all %}
+                    <label class="free-test-answer">
+                        <input type="radio"
+                               name="answer_{{ question.id }}"
+                               value="{{ answer.id }}"
+                               class="radio-input"
+                               required>
+                        <span class="radio-custom"></span>
+                        <span class="radio-text">{{ answer.text }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+            {% endfor %}
+
+            <div class="free-test-form__actions">
+                <button type="submit" class="btn2 btn--gold">
+                    Проверить ответы
+                </button>
+            </div>
+        </form>
+    </article>
+</div>
+{% endblock content %}

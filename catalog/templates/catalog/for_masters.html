@@ -1,0 +1,283 @@
+{% extends "main/base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="main-content">
+    <section class="master-section">
+        <div class="master-container">
+            <div class="master-content">
+                <h2 class="master-title">
+                    Освой востребованные техники, 
+                    <span class="benefits_title--accent">стань квалифицированным мастером</span>
+                     и увеличь доход!
+                </h2>
+                <div class="master-buttons">
+                    <button class="btn--gold master-btn">
+                        Перейти к обучениям
+                    </button>
+                    <button class="btn--white2 master-btn" data-modal="consultation">
+                        Оставить заявку
+                    </button>
+                </div>
+            </div>
+
+            <div class="master-visual">
+                <div class="master-image-container">
+                    <img src="{% static 'main/img/decor/masters.png' %}" 
+                        alt="Обучение мастеров бьюти-индустрии" 
+                        class="master-image">
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="catalog-section">
+    <h2>Направления обучения</h2>
+    <div class="catalog-page">
+        
+        <form method="GET" action="" class="catalog-filters" id="filterForm">
+            <h3>Фильтр</h3>
+            <div class="filters-content">
+                
+                <div class="filter-group">
+                    <input type="text" 
+                           class="filter-search" 
+                           placeholder="Поиск"
+                           name="search"
+                           value="{{ search_query }}">
+                </div>
+                
+                
+                <div class="filter-group">
+                    <div class="categories-list">
+                        <a href="?{% if search_query %}search={{ search_query }}&{% endif %}{% for f in selected_formats %}&format={{ f }}{% endfor %}{% for l in selected_levels %}&level={{ l }}{% endfor %}"
+                           class="category-text {% if not selected_category %}active{% endif %}">
+                            Все категории
+                        </a>
+                        
+                        {% for category in categories %}
+                        <a href="?{% if search_query %}search={{ search_query }}&{% endif %}{% for f in selected_formats %}&format={{ f }}{% endfor %}{% for l in selected_levels %}&level={{ l }}{% endfor %}&category={{ category.slug }}"
+                           class="category-text {% if selected_category == category.slug %}active{% endif %}">
+                            {{ category.name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                
+                <div class="filter-group">
+                    <h4>Формат обучения</h4>
+                    <div class="format-options">
+                        {% for format_key, format_name in FORMAT_CHOICES.items %}
+                            {% if format_key in available_formats %}
+                            <label class="checkbox-label">
+                                <input type="checkbox" 
+                                       value="{{ format_key }}" 
+                                       name="format" 
+                                       class="checkbox-input"
+                                       {% if format_key in selected_formats %}checked{% endif %}
+                                       >
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-text">
+                                    {{ format_name }}
+                                </span>
+                            </label>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                
+                <div class="filter-group">
+                    <h4>Уровень</h4>
+                    <div class="level-options">
+                        {% for level_key, level_name in LEVEL_CHOICES.items %}
+                            {% if level_key in available_levels %}
+                            <label class="checkbox-label">
+                                <input type="checkbox" 
+                                       value="{{ level_key }}" 
+                                       name="level" 
+                                       class="checkbox-input"
+                                       {% if level_key in selected_levels %}checked{% endif %}
+                                >
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-text">
+                                    {{ level_name }}
+                                </span>
+                            </label>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                
+                <div class="filter-buttons">
+                <button type="button" class="filter-apply-btn btn--gold" onclick="document.querySelectorAll('.checkbox-input').forEach(function(){}); var e = new Event('change'); document.querySelector('.checkbox-input').dispatchEvent(e);">
+                    Фильтрация
+                </button>
+                    <a href="?">
+                        Сбросить
+                    </a>
+                </div>
+                <input type="hidden" name="anchor" value="catalog">
+            </div>
+
+        </form>
+        
+        
+        <div id="courses-container">
+            {% include 'catalog/partials/courses_container.html' %}
+        </div>
+    </div>
+</section>
+        <div class="consultation-container" id="consultation">
+            <form class="consultation-form" 
+                id="consultationForm" 
+                action="{% url 'consultation_request' %}" 
+                method="post">
+                {% csrf_token %}
+                
+                <div class="form-header">
+                    <h2 class="form-title">
+                        Не знаете, какое направление выбрать? Записывайтесь на бесплатную консультацию
+                    </h2>
+                    <p class="form-subtitle">
+                        Оставьте свои контакты, и мы свяжемся <br> с вами удобным для вас способом
+                    </p>
+                </div>
+                <div class="form-fields">
+                    <div class="form-group22">
+                        <div class="input-wrapper">
+                            <input type="text" 
+                                id="fullName" 
+                                name="fullName" 
+                                class="form-input"
+                                placeholder="Ваше имя и фамилия"
+                                value="{{ user_full_name|default:'' }}"
+                                {% if user_full_name %}readonly{% endif %}
+                                required>
+                            <div class="input-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group2">
+                        <div class="input-wrapper">
+                            <input type="tel" 
+                                id="phone" 
+                                name="phone" 
+                                class="form-input"
+                                placeholder="Номер телефона"
+                                value="{{ user_phone|default:'' }}"
+                                {% if user_phone %}readonly{% endif %}
+                                required>
+                            <div class="input-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="contact-methods">
+                    <h3 class="contact-methods-title">Как с вами связаться?</h3>
+                    
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" 
+                                name="contactMethod" 
+                                value="call" 
+                                class="radio-input"
+                                checked>
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Позвоните мне по телефону</span>
+                        </label>
+
+                        <label class="radio-label">
+                            <input type="radio" 
+                                name="contactMethod" 
+                                value="telegram" 
+                                class="radio-input">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Напишите мне в Telegram</span>
+                        </label>
+
+                        <label class="radio-label">
+                            <input type="radio" 
+                                name="contactMethod" 
+                                value="email" 
+                                class="radio-input">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Свяжитесь по Email</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="consent-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" 
+                            id="consent" 
+                            name="consent" 
+                            class="checkbox-input"
+                            required>
+                        <span class="checkbox-custom"></span>
+                        <span class="checkbox-text">
+                            Я подтверждаю ознакомление с Политикой и даю <br> согласие на обработку персональных данных
+                        </span>
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn_consultation btn--gold">
+                    Отправить данные
+                </button>
+            </form>
+            
+            <div class="consultation-visual">
+                <img src="{% static 'main/img/decor/Ксения_диплом.svg' %}" 
+                    alt="Консультация специалиста" 
+                    class="visual-main-image">
+            </div>
+        </div>
+        {% include 'main/partials/reviews_block.html' %}
+        <section class="frequent-questions">
+            <div class="questions-content">
+                <h2>Ответы на часто задаваемые вопросы</h2>
+                
+                
+                {% if faqs %}
+                <div class="questions-all">
+                    <div class="faq-accordion">
+                        {% for faq in faqs %}
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <div class="faq-question__content">
+                                    <span class="faq-question__text">{{ faq.question }}</span>
+                                    <div class="faq-question__icon">
+                                        <span class="faq-icon">+</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="faq-answer">
+                                <div class="faq-answer__content">
+                                    {{ faq.answer|linebreaks }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="no-faq-message">
+                    <p>Часто задаваемые вопросы готовятся. Если у вас есть вопросы, свяжитесь с нами.</p>
+                    
+                    <p style="color: red; font-size: 14px;">
+                        Проверьте: FAQ не найдены в базе данных. 
+                        Добавьте вопросы в админке в разделе "Глобальные FAQ"
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+</div>
+
+{% endblock content %}

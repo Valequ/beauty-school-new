@@ -1,0 +1,256 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="main-content">
+    <div class="profile-card">
+        <div class="profile-info">
+            <div class="avatar">
+                {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="{{ user.full_name }}"
+                         style="width: 60px; height: 60px; border-radius: 30px; object-fit: cover;">
+                {% else %}
+                    <img src="{% static 'main/img/icon/Avatar.png' %}" alt="Аватар"
+                         style="width: 60px; height: 60px; border-radius: 30px; object-fit: cover;">
+                {% endif %}
+            </div>
+            <div class="user-details">
+                <h2 class="user-name">{{ user.full_name|default:user.username }}</h2>
+                <div class="user-badge">
+                    <span class="badge-text">Администратор</span>
+                </div>
+            </div>
+        </div>
+        <div class="profile-actions admin-profile-actions">
+            <!-- <a href="{% url 'chat:admin_inbox' %}" class="admin-action-btn admin-action-btn--ghost">
+                <i class="fas fa-comments"></i>
+                <span>Чаты поддержки</span>
+            </a> -->
+            <a href="/admin/" class="admin-action-btn admin-action-btn--ghost">
+                <i class="fas fa-cogs"></i>
+                <span>Django Admin</span>
+            </a>
+            <a href="{% url 'logout' %}" class="admin-action-btn admin-action-btn--gold">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Выход</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <h2 class="section-title">Статистика продаж</h2>
+        <p class="section-subtitle">Аналитика по заказам, пользователям и активности</p>
+
+        
+        <div class="admin-stats">
+            <div class="admin-stat-card">
+                <div class="admin-stat-card__label">Заказы сегодня</div>
+                <div class="admin-stat-card__value">{{ today_stats.n|default:0 }}</div>
+                <div class="admin-stat-card__sub">
+                    на сумму <strong>{{ today_stats.total|default:0|floatformat:0 }} ₽</strong>
+                </div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-card__label">За 7 дней</div>
+                <div class="admin-stat-card__value">{{ week_stats.n|default:0 }}</div>
+                <div class="admin-stat-card__sub">
+                    <strong>{{ week_stats.total|default:0|floatformat:0 }} ₽</strong>
+                </div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-card__label">За 30 дней</div>
+                <div class="admin-stat-card__value">{{ month_stats.n|default:0 }}</div>
+                <div class="admin-stat-card__sub">
+                    <strong>{{ month_stats.total|default:0|floatformat:0 }} ₽</strong>
+                </div>
+            </div>
+            <div class="admin-stat-card admin-stat-card--total">
+                <div class="admin-stat-card__label">Всего оплачено</div>
+                <div class="admin-stat-card__value">{{ total_stats.n|default:0 }}</div>
+                <div class="admin-stat-card__sub">
+                    <strong>{{ total_stats.total|default:0|floatformat:0 }} ₽</strong>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="admin-stats admin-stats--secondary">
+            <div class="admin-stat-card admin-stat-card--alt">
+                <div class="admin-stat-card__label">Пользователи</div>
+                <div class="admin-stat-card__value">{{ users_total }}</div>
+                <div class="admin-stat-card__sub">
+                    +{{ users_new_week }} за неделю · +{{ users_new_month }} за 30 дней
+                </div>
+            </div>
+            <div class="admin-stat-card admin-stat-card--alt">
+                <div class="admin-stat-card__label">Преподавателей</div>
+                <div class="admin-stat-card__value">{{ teachers_count }}</div>
+                <div class="admin-stat-card__sub">с ролью teacher</div>
+            </div>
+            <div class="admin-stat-card admin-stat-card--alt">
+                <div class="admin-stat-card__label">Курсы у учеников</div>
+                <div class="admin-stat-card__value">{{ active_user_courses }}</div>
+                <div class="admin-stat-card__sub">
+                    активных · {{ completed_user_courses }} завершённых
+                </div>
+            </div>
+            <div class="admin-stat-card admin-stat-card--alt">
+                <div class="admin-stat-card__label">Ждут обработки</div>
+                <div class="admin-stat-card__value">
+                    {{ pending_consultations|add:pending_callbacks }}
+                </div>
+                <div class="admin-stat-card__sub">
+                    заявок: {{ pending_consultations }} / звонков: {{ pending_callbacks }}
+                    · отзывов на модерацию: {{ pending_reviews }}
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="admin-charts">
+            <div class="admin-chart">
+                <h3 class="admin-chart__title">Количество заказов по дням (30 дн.)</h3>
+                <canvas id="ordersChart" height="120"></canvas>
+            </div>
+            <div class="admin-chart">
+                <h3 class="admin-chart__title">Выручка по дням, ₽</h3>
+                <canvas id="revenueChart" height="120"></canvas>
+            </div>
+        </div>
+
+        
+        <div class="admin-two-col">
+            <div class="admin-panel">
+                <h3 class="admin-panel__title">Топ-5 курсов по продажам</h3>
+                {% if top_courses %}
+                <ol class="admin-top-list">
+                    {% for row in top_courses %}
+                    <li class="admin-top-list__item">
+                        <div class="admin-top-list__title">{{ row.course__title }}</div>
+                        <div class="admin-top-list__meta">
+                            {{ row.orders }} заказ(ов) · {{ row.revenue|default:0|floatformat:0 }} ₽
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% else %}
+                <div class="empty-state">
+                    <p>Оплаченных заказов пока нет.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="admin-panel">
+                <h3 class="admin-panel__title">Занятия сегодня и завтра</h3>
+                {% if upcoming_slots %}
+                <ul class="admin-slot-list">
+                    {% for slot in upcoming_slots %}
+                    <li class="admin-slot-list__item">
+                        <div class="admin-slot-list__when">
+                            {{ slot.date|date:'d.m' }}
+                            · {{ slot.start_time|time:'H:i' }}–{{ slot.end_time|time:'H:i' }}
+                        </div>
+                        <div class="admin-slot-list__what">
+                            <div class="admin-slot-list__course">{{ slot.course.title }}</div>
+                            <div class="admin-slot-list__meta">
+                                {% if slot.teacher_user_id %}
+                                    {{ slot.teacher_user.full_name|default:slot.teacher_user.email }}
+                                {% else %}
+                                    {{ slot.teacher|default:'—' }}
+                                {% endif %}
+                                · {{ slot.current_students }}/{{ slot.max_students }} чел.
+                            </div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="empty-state">
+                    <p>В ближайшие 2 дня занятий нет.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        
+        <div class="admin-panel">
+            <h3 class="admin-panel__title">Экспорт в CSV</h3>
+            <div class="admin-exports">
+                <a href="{% url 'export_orders_csv' %}" class="btn2 btn--gold">
+                    <i class="fas fa-download"></i> Заказы
+                </a>
+                <a href="{% url 'export_users_csv' %}" class="btn2 btn-outline">
+                    <i class="fas fa-download"></i> Пользователи
+                </a>
+                <a href="{% url 'export_reviews_csv' %}" class="btn2 btn-outline">
+                    <i class="fas fa-download"></i> Отзывы
+                </a>
+                <a href="{% url 'export_callbacks_csv' %}" class="btn2 btn-outline">
+                    <i class="fas fa-download"></i> Запросы звонка
+                </a>
+                <a href="{% url 'export_consultations_csv' %}" class="btn2 btn-outline">
+                    <i class="fas fa-download"></i> Консультации
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ chart_labels|json_script:"chart-labels-data" }}
+{{ chart_orders|json_script:"chart-orders-data" }}
+{{ chart_revenue|json_script:"chart-revenue-data" }}
+
+<script>
+    // Ждём загрузки Chart.js (он подключён с defer в base.html).
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof Chart === 'undefined') {
+            console.warn('Chart.js не загружен — графики не будут отрисованы');
+            return;
+        }
+
+        const labels = JSON.parse(document.getElementById('chart-labels-data').textContent);
+        const orders = JSON.parse(document.getElementById('chart-orders-data').textContent);
+        const revenue = JSON.parse(document.getElementById('chart-revenue-data').textContent);
+
+        const goldColor = '#CE9D52';
+        const goldFill = 'rgba(206, 157, 82, 0.15)';
+
+        new Chart(document.getElementById('ordersChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Заказы',
+                    data: orders,
+                    borderColor: goldColor,
+                    backgroundColor: goldFill,
+                    fill: true,
+                    tension: 0.3,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Выручка',
+                    data: revenue,
+                    backgroundColor: goldColor,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    });
+</script>
+{% endblock content %}

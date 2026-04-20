@@ -1,0 +1,27 @@
+{% extends 'main/base.html' %}
+{% block content %}
+<div class="container">
+    <h1>Выберите дату и время</h1>
+    <p>Курс: <strong>{{ user_course.course.title }}</strong></p>
+
+    {% if has_slots %}
+        {% for date_str, slots in slots_by_date.items %}
+            <h3>{{ date_str }}</h3>
+            <div class="slots-list">
+                {% for slot in slots %}
+                <div class="slot-item">
+                    <div>{{ slot.start_time|time:"H:i" }} – {{ slot.end_time|time:"H:i" }}</div>
+                    <div>{{ slot.location }}</div>
+                    <div>{{ slot.teacher }}</div>
+                    <div>Свободно: {{ slot.free_places }} из {{ slot.max_students }}</div>
+                    <a href="{% url 'schedules:book_slot' slot.id %}" class="btn-book">Записаться</a>
+                </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Нет доступных слотов. Пожалуйста, свяжитесь с администратором.</p>
+    {% endif %}
+    <a href="{% url 'profile' %}">Вернуться в профиль</a>
+</div>
+{% endblock %}

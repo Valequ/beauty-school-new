@@ -1,0 +1,882 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="main-content">
+    <div class="profile-card">
+        <div class="profile-info">
+            <div class="avatar">
+                {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="{{ user.full_name }}" style="width: 60px; height: 60px; border-radius: 30px; object-fit: cover;">
+                {% else %}
+                    <img src="{% static 'main/img/icon/Avatar.png' %}" alt="Аватар" style="width: 60px; height: 60px; border-radius: 30px; object-fit: cover;">
+                {% endif %}
+
+            </div>
+            <div class="user-details">
+                <h2 class="user-name">{{ user.full_name|default:user.username }}</h2>
+                <div class="user-badge">
+                    <span class="badge-text">
+                        {% if user.is_superuser or user.role == 'admin' %}
+                            Администратор
+                        {% elif user.role == 'client' %}
+                            Студент
+                        {% else %}
+                            Гость
+                        {% endif %}
+                    </span>
+                </div>
+                {% if user.city %}
+                <div style="color: #666; font-size: 14px;">{{ user.city }}</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="profile-actions">
+            <a href="{% url 'logout' %}">
+                <button class="logout-btn btn--gold">Выход</button>
+            </a>
+        </div>
+    </div>
+    <div class="dashboard-container">
+        
+        <div class="nav-menu">
+            <button class="nav-item active" data-section="dashboard">
+                <span class="nav-text">Дашборд</span>
+            </button>
+            <button class="nav-item" data-section="schedule">
+                <span class="nav-text">Расписание</span>
+            </button>
+            <button class="nav-item" data-section="certificates">
+                <span class="nav-text">Сертификаты</span>
+            </button>
+            <button class="nav-item" data-section="reviews">
+                <span class="nav-text">Отзывы</span>
+            </button>
+            <button class="nav-item" data-section="callback">
+                <span class="nav-text">Связаться</span>
+            </button>
+            <button class="nav-item" data-section="profile">
+                <span class="nav-text">Профиль</span>
+            </button>
+        </div>
+
+        
+        <div class="sections-container">
+            
+            <section id="dashboard-section" class="section active">
+                <h2 class="section-title">Обзор</h2>
+                <div class="stats-container">
+                    <div class="stat-card1">
+                        <div class="stat-header">
+                            <h3 class="stat-title">Активные курсы</h3>
+                            <img src="{% static 'main/img/icon/play.png' %}" alt="">
+                        </div>
+                        <div class="stat-number">{{ active_courses }}</div>
+                        <div class="stat-description">В процессе обучения</div>
+                    </div>
+                    <div class="stat-card1">
+                        <div class="stat-header">
+                            <h3 class="stat-title">Завершено</h3>
+                            <img src="{% static 'main/img/icon/play.png' %}" alt="">
+                        </div>
+                        <div class="stat-number">{{ completed_courses }}</div>
+                        <div class="stat-description">Успешно пройдено</div>
+                    </div>
+                    <div class="stat-card1">
+                        <div class="stat-header">
+                            <h3 class="stat-title">Следующее занятие</h3>
+                            <img src="{% static 'main/img/icon/play.png' %}" alt="">
+                        </div>
+                        <div class="stat-number">
+                            {% if next_lesson %}
+                                {{ next_lesson.start_time|default:'Скоро' }}
+                                
+                            {% else %}
+                                —
+                            {% endif %}
+                        </div>
+                        <div class="stat-description">
+                            {% if next_lesson %}
+                                {{ next_lesson.title }}
+                            {% else %}
+                                Нет запланированных
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="courses-section">
+                    <div class="courses-header">
+                        <h2 class="section-title">Курсы</h2>
+                        <div class="courses-tabs">
+                            <button class="course-tab active" data-tab="active">Активные ({{ active_user_courses.count }})</button>
+                            <button class="course-tab" data-tab="completed">Завершенные ({{ completed_user_courses.count }})</button>
+                        </div>
+                    </div>
+
+                    
+                    <div id="active-courses" class="courses-grid1 active-tab">
+                        {% for uc in active_user_courses %}
+                        <div class="course-card1">
+                            <div class="course-header">
+                                <h3 class="course-title1">{{ uc.course.title }}</h3>
+                                <div class="course-meta">
+                                    <span class="course-badge {% if uc.course.format == 'online' %}online{% else %}offline{% endif %}">
+                                        {% if uc.course.format == 'online' %}
+                                            Онлайн
+                                        {% else %}
+                                            Офлайн
+                                        {% endif %}
+                                    </span>
+                                    <span class="course-date">Начало: {{ uc.started_at|date:'d.m.Y' }}</span>
+                                </div>
+                            </div>
+                            
+                            
+                            {% if uc.course.format == 'offline' or uc.course.format == 'mixed' %}
+                            <div class="offline-info-block {% if uc.offline_start_date and uc.offline_location %}confirmed{% else %}waiting{% endif %}">
+                                {% if uc.offline_start_date and uc.offline_location %}
+                                    
+                                    <div class="offline-detail">
+                                        <i class="fas fa-calendar-check"></i>
+                                        <span><strong>Дата занятия:</strong> {{ uc.offline_start_date|date:'d.m.Y' }}</span>
+                                    </div>
+                                    {% if uc.offline_start_time %}
+                                    <div class="offline-detail">
+                                        <i class="fas fa-clock"></i>
+                                        <span><strong>Время:</strong> {{ uc.offline_start_time|time:'H:i' }}{% if uc.offline_end_time %} - {{ uc.offline_end_time|time:'H:i' }}{% endif %}</span>
+                                    </div>
+                                    {% endif %}
+                                    <div class="offline-detail">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span><strong>Место:</strong> {{ uc.offline_location }}</span>
+                                    </div>
+                                    {% if uc.offline_teacher %}
+                                    <div class="offline-detail">
+                                        <i class="fas fa-chalkboard-user"></i>
+                                        <span><strong>Преподаватель:</strong> {{ uc.offline_teacher }}</span>
+                                    </div>
+                                    {% endif %}
+                                    <div class="offline-status confirmed">
+                                        <i class="fas fa-check-circle"></i> Запись подтверждена
+                                    </div>
+                                {% else %}
+                                    
+                                    <div class="offline-detail waiting-message">
+                                        <i class="fas fa-clock"></i>
+                                        <span>Дата, место и преподаватель уточняются</span>
+                                    </div>
+                                    <div class="offline-status waiting">
+                                        <i class="fas fa-hourglass-half"></i> Ожидает подтверждения
+                                    </div>
+                                    
+                                    <div class="offline-action">
+                                        <a href="{% url 'schedules:choose_slot' uc.id %}" class="btn-choose-date">
+                                            <i class="fas fa-calendar-alt"></i> Выбрать дату занятия
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                            
+                            
+                        {% if uc.course.format != 'online' %}
+                        <div class="course-progress">
+                            <div class="progress-header">
+                                <span class="progress-label">Прогресс курса</span>
+                                <span class="progress-percent">{{ uc.progress_percent }}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: {{ uc.progress_percent }}%;"></div>
+                            </div>
+                            <div class="progress-info">
+                                       {% if uc.total_classes > 0 %}
+                                            Пройдено {{ uc.completed_classes }} из {{ uc.total_classes }} занятий
+                                        {% else %}
+                                            <small>Общее количество занятий не задано</small>
+                                        {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                            
+                            
+                            <div class="course-actions">
+                                {% if uc.course.format == 'online' %}
+                                    
+                                    {% if uc.course.getcourse_link %}
+                                        <a href="{{ uc.course.getcourse_link }}" class="btn2 btn--gold" target="_blank" rel="noopener">
+                                            🎓 Перейти на GetCourse
+                                        </a>
+                                    {% else %}
+                                        <span class="btn2 btn-outline" title="Ссылка появится после подтверждения">
+                                            Ссылка готовится
+                                        </span>
+                                    {% endif %}
+                                    <button class="btn2 btn-outline" onclick="openSupportChat({{ uc.course.id }}, '{{ uc.course.title }}')">
+                                        Написать админу
+                                    </button>
+                                {% else %}
+                                    
+                                    {% if uc.offline_start_date and uc.offline_location %}
+                                        <button class="btn2 btn--gold" onclick="showOfflineDetails({{ uc.id }})">
+                                            Детали записи
+                                        </button>
+                                    {% else %}
+                                        <a href="{% url 'schedules:choose_slot' uc.id %}" class="btn2 btn--gold">
+                                            Выбрать дату
+                                        </a>
+                                    {% endif %}
+
+                                    {% if uc.course.format == 'mixed' and uc.course.getcourse_link %}
+                                        <a href="{{ uc.course.getcourse_link }}" class="btn2 btn-outline" target="_blank" rel="noopener">
+                                            🎓 Онлайн-часть на GetCourse
+                                        </a>
+                                    {% endif %}
+
+                                    <button class="btn2 btn-outline" onclick="showCourseMaterials({{ uc.course.id }})">
+                                        Материалы
+                                    </button>
+                                    <button class="btn2 btn-outline" onclick="openSupportChat({{ uc.course.id }}, '{{ uc.course.title }}')">
+                                        Написать админу
+                                    </button>
+                                    
+                                    
+                                    {% with booking=uc.bookings.first %}
+                                        {% if booking and booking.status == 'confirmed' %}
+                                            <a href="{% url 'schedules:cancel_booking' booking.id %}" 
+                                            class="btn-cancel"
+                                            onclick="return confirm('Вы уверены, что хотите отменить запись?')">
+                                                Отменить запись
+                                            </a>
+                                        {% endif %}
+                                    {% endwith %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% empty %}
+                            
+                            <div class="empty-state">
+                                <p>У вас пока нет активных курсов</p>
+                                <a href="{% url 'for_masters' %}" class="btn--gold">Перейти в каталог</a>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    
+                    <div id="completed-courses" class="courses-grid1">
+                        {% for uc in completed_user_courses %}
+                        <div class="course-card1">
+                            <div class="course-header">
+                                <h3 class="course-title1">{{ uc.course.title }}</h3>
+                                <div class="course-meta">
+                                    <span class="course-badge" style="background: #28a745; color: white;">Завершен</span>
+                                    <span class="course-date">{{ uc.completed_at|date:'d.m.Y' }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="course-progress">
+                                <div class="progress-header">
+                                    <span class="progress-label">Прогресс</span>
+                                    <span class="progress-percent">100%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 100%; background: #28a745;"></div>
+                                </div>
+                                <div class="progress-info">
+                                    Курс успешно завершен
+                                </div>
+                            </div>
+                            
+                            <div class="course-actions">
+                                <button class="btn2 btn--gold" onclick="downloadCertificate({{ uc.id }})">
+                                    <span>Сертификат</span>
+                                </button>
+                                <button class="btn2 btn-outline" onclick="leaveReview({{ uc.course.id }})">
+                                    <span>Оставить отзыв</span>
+                                </button>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="empty-state">
+                            <i class="fas fa-check-circle"></i>
+                            <p>У вас пока нет завершенных курсов</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                
+
+                
+                <div class="orders-history">
+                    <div class="orders-history__header">
+                        <h2 class="orders-history__title">История заказов</h2>
+                        {% if user_orders %}
+                        <span class="orders-history__count">Всего заказов: {{ user_orders|length }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="orders-cards">
+                        {% for order in user_orders %}
+                        <div class="order-card-item" data-order-id="{{ order.id }}">
+                            <div class="order-card__status-badge">
+                                {% if order.status == 'paid' %}
+                                    <span class="status-badge-card status-paid">Активен</span>
+                                {% elif order.status == 'completed' %}
+                                    <span class="status-badge-card status-completed">Завершен</span>
+                                {% elif order.status == 'pending' %}
+                                    <span class="status-badge-card status-pending">⏳В обработке</span>
+                                {% elif order.status == 'cancelled' %}
+                                    <span class="status-badge-card status-cancelled">Отменен</span>
+                                {% else %}
+                                    <span class="status-badge-card">{{ order.get_status_display }}</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="order-card__content">
+                                <div class="order-card__main">
+                                    <div class="order-card__info">
+                                        <h3 class="order-card__course-title">{{ order.course.title }}</h3>
+                                        {% if order.tariff %}
+                                        <div class="order-card__tariff">
+                                            <i class="fas fa-tag"></i> Тариф: {{ order.tariff.name }}
+                                        </div>
+                                        {% endif %}
+                                        <div class="order-card__format">
+                                            <span class="format-badge {% if order.course.format == 'online' %}format-online{% else %}format-offline{% endif %}">
+                                                {% if order.course.format == 'online' %}
+                                                    Онлайн-курс
+                                                {% else %}
+                                                    Офлайн-курс
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="order-card__details">
+                                    <div class="order-card__detail-item">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <span>{{ order.created_at|date:'d.m.Y' }}</span>
+                                    </div>
+                                    <div class="order-card__detail-item order-card__price">
+                                        <i class="fas fa-ruble-sign"></i>
+                                        <span>{{ order.amount|floatformat:0 }} ₽</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="order-card__actions">
+                                
+                                <button class="btn2 btn--gold" onclick="openSupportChatByOrder({{ order.id }})">
+                                    Написать админу
+                                </button>
+                                
+                                {% if order.status == 'paid' %}
+                                    
+                                    <button class="btn2 btn-outline">
+                                        Перейти к курсу
+                                    </button>
+                                    </a>
+                                    <button class="btn2 btn-outline" onclick="openSupportChatByOrder({{ order.id }})">
+                                        Связаться по заказу
+                                    </button>
+                                    
+                                {% elif order.status == 'pending' %}
+                                    
+                                    <a href="{% url 'payment' order.id %}" class="order-action-btn order-action-btn--primary">
+                                        <i class="fas fa-credit-card"></i> Оплатить
+                                    </a>
+                                    <button class="order-action-btn order-action-btn--danger" onclick="cancelOrder({{ order.id }})">
+                                        <i class="fas fa-times-circle"></i> Отменить
+                                    </button>
+                                    
+                                {% elif order.status == 'completed' %}
+                                    
+                                    <a href="#" class="order-action-btn order-action-btn--success" onclick="downloadCertificate({{ order.user_course.id }}); return false;">
+                                        <i class="fas fa-certificate"></i> Сертификат
+                                    </a>
+                                    <button class="order-action-btn order-action-btn--outline" onclick="leaveReview({{ order.course.id }})">
+                                        <i class="fas fa-star"></i> Оставить отзыв
+                                    </button>
+                                    
+                                {% elif order.status == 'cancelled' %}
+                                    
+                                    <a href="{% url 'for_masters' %}" class="order-action-btn order-action-btn--primary">
+                                        <i class="fas fa-shopping-cart"></i> Выбрать курс
+                                    </a>
+                                    {% if order.course.format == 'online' %}
+                                    <a href="{{ order.course.getcourse_link|default:'#' }}" class="order-action-btn order-action-btn--outline" target="_blank">
+                                        <i class="fas fa-eye"></i> Посмотреть курс
+                                    </a>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="orders-empty">
+                            <div class="orders-empty__icon">📦</div>
+                            <div class="orders-empty__text">У вас пока нет заказов</div>
+                            <a href="{% url 'for_masters' %}" class="orders-empty__btn">Перейти в каталог</a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            
+            <section id="schedule-section" class="section">
+                <h2 class="section-title">Расписание занятий</h2>
+                <p class="section-subtitle">Все ваши подтверждённые офлайн-занятия</p>
+
+                {% if user_bookings %}
+                <div class="schedule-list">
+                    {% for booking in user_bookings %}
+                    <div class="schedule-item">
+                        <div class="schedule-item__date">
+                            <div class="schedule-item__day">{{ booking.slot.date|date:'d.m.Y' }}</div>
+                            <div class="schedule-item__time">
+                                {{ booking.slot.start_time|time:'H:i' }} – {{ booking.slot.end_time|time:'H:i' }}
+                            </div>
+                        </div>
+                        <div class="schedule-item__body">
+                            <h3 class="schedule-item__title">{{ booking.slot.course.title }}</h3>
+                            <div class="schedule-item__meta">
+                                <span><i class="fas fa-map-marker-alt"></i> {{ booking.slot.location }}</span>
+                                <span><i class="fas fa-chalkboard-user"></i> {{ booking.slot.teacher }}</span>
+                            </div>
+                        </div>
+                        <div class="schedule-item__status">
+                            <span class="badge--confirmed">
+                                <i class="fas fa-check-circle"></i> Подтверждено
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-calendar-times"></i>
+                    <p>У вас пока нет запланированных занятий.</p>
+                    <small>После записи на офлайн-курс расписание появится здесь.</small>
+                </div>
+                {% endif %}
+            </section>
+
+            
+            <section id="certificates-section" class="section">
+                <h2 class="section-title">Сертификаты</h2>
+                <p class="section-subtitle">PDF выдаётся после завершения курса.</p>
+
+                {% if user_certificates %}
+                <div class="cert-list">
+                    {% for cert in user_certificates %}
+                    <article class="cert-card">
+                        <div class="cert-card__icon">
+                            <i class="fas fa-certificate"></i>
+                        </div>
+                        <div class="cert-card__body">
+                            <h3 class="cert-card__title">{{ cert.user_course.course.title }}</h3>
+                            <div class="cert-card__meta">
+                                <span>№ {{ cert.number }}</span>
+                                <span>Выдан {{ cert.issued_at|date:"d.m.Y" }}</span>
+                            </div>
+                        </div>
+                        <div class="cert-card__actions">
+                            {% if cert.pdf_file %}
+                                <a href="{% url 'certificates:download' certificate_id=cert.id %}"
+                                   class="btn2 btn--gold">
+                                    <i class="fas fa-download"></i> Скачать PDF
+                                </a>
+                            {% else %}
+                                <span class="btn2 btn-outline" title="Файл сертификата ещё не сгенерирован">
+                                    PDF готовится
+                                </span>
+                            {% endif %}
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-certificate"></i>
+                    <p>Пока нет сертификатов.</p>
+                    <small>
+                        Сертификат выдаётся после того, как вы полностью пройдёте курс.
+                        Прогресс виден в разделе «Дашборд».
+                    </small>
+                </div>
+                {% endif %}
+            </section>
+
+            
+            <section id="reviews-section" class="section">
+                <div class="reviews-header">
+                    <h2 class="section-title">Отзывы</h2>
+                    <p class="section-subtitle1">Поделитесь впечатлениями о пройденных курсах</p>
+                </div>
+                
+                
+                <div class="review-form-card">
+                    <div class="review-form__header">
+                        <h3 class="review-form__title">Оставить отзыв</h3>
+                        <p class="review-form__subtitle">Ваше мнение поможет другим ученикам сделать правильный выбор</p>
+                    </div>
+                    
+                    <form class="review-form" method="post" action="{% url 'reviews:create_review' %}" id="review-form" onsubmit="console.log('🔥 onsubmit сработал'); return true;">
+                        {% csrf_token %}
+                        
+                        
+                        <div class="form-group2">
+                            <label class="form-label">Выберите курс</label>
+                            <div class="custom-select">
+                                <select class="form-select" name="course_id" required>
+                                    <option value="" disabled selected>— Выберите пройденный курс —</option>
+                                    {% for uc in completed_courses_for_review %}
+                                    <option value="{{ uc.course.id }}">
+                                        {{ uc.course.title }} ({{ uc.completed_at|date:'d.m.Y' }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <span class="select-arrow">▼</span>
+                            </div>
+                        </div>
+                        
+                        
+                        <div class="form-group2">
+                            <label class="form-label">Ваша оценка</label>
+                            <div class="rating-wrapper">
+                                <div class="rating-stars">
+                                    <input type="radio" name="rating" id="star5" value="5" required>
+                                    <label for="star5" class="star-label">★</label>
+                                    
+                                    <input type="radio" name="rating" id="star4" value="4">
+                                    <label for="star4" class="star-label">★</label>
+                                    
+                                    <input type="radio" name="rating" id="star3" value="3">
+                                    <label for="star3" class="star-label">★</label>
+                                    
+                                    <input type="radio" name="rating" id="star2" value="2">
+                                    <label for="star2" class="star-label">★</label>
+                                    
+                                    <input type="radio" name="rating" id="star1" value="1">
+                                    <label for="star1" class="star-label">★</label>
+                                </div>
+                                <span class="rating-hint">Нажмите, чтобы оценить</span>
+                            </div>
+                        </div>
+                        
+                        
+                        <div class="form-group2">
+                            <label class="form-label">Ваш отзыв</label>
+                            <textarea class="form-textarea" name="text" rows="5" maxlength="1000" placeholder="Расскажите о своих впечатлениях..." required></textarea>
+                            <div class="textarea-counter">
+                                <span class="counter-current">0</span>/<span class="counter-max">1000</span>
+                            </div>
+                        </div>
+                        
+                        
+                        <div class="form-actions">
+                            <button type="button" class="btn btn--gold btn--large" onclick="submitReview()">
+                                Отправить отзыв
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                
+                
+                <div class="my-reviews">
+                    <h2 class="my-reviews__title">Мои отзывы</h2>
+                    
+                    <div class="my-reviews__list">
+                        {% for review in user_reviews %}
+                        <div class="review-item">
+                            <div class="review-item__header">
+                                <div class="review-item__course-info">
+                                    <h4 class="review-item__course">{{ review.course.title }}</h4>
+                                    <span class="review-item__date">{{ review.created_at|date:'d.m.Y' }}</span>
+                                </div>
+                                <div class="review-item__rating">
+                                    {% for i in "12345"|make_list %}
+                                        {% if forloop.counter <= review.rating %}
+                                            <span class="star star--filled">★</span>
+                                        {% else %}
+                                            <span class="star">★</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                    <span class="rating-value">{{ review.rating }}.0</span>
+                                </div>
+                            </div>
+                            
+                            <p class="review-item__text">{{ review.text }}</p>
+                            
+                            <div class="review-item__footer">
+                                {% if not review.is_approved %}
+                                <span class="review-status">⏳ На модерации</span>
+                                {% endif %}
+                                
+                                <form method="post" action="{% url 'reviews:delete_review' review.id %}" style="display: inline;">
+                                     {% csrf_token %}
+                                    <button type="submit" class="review-item__delete" onclick="return confirm('Удалить отзыв?')">✕ Удалить</button>
+                                </form>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="empty-state">
+                            <div class="empty-state__icon">📝</div>
+                            <h3 class="empty-state__title">У вас пока нет отзывов</h3>
+                            <p class="empty-state__text">Оставьте отзыв о пройденном курсе — это поможет другим ученикам</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                
+                
+            </section>
+
+            
+            <section id="profile-section" class="section">
+                <h2 class="section-title">Профиль</h2>
+                
+                <div class="profile-edit-container">
+                    
+                    <form method="post" enctype="multipart/form-data" class="profile-edit-form" action="">
+                        {% csrf_token %}
+                        
+                        <div class="profile-content">
+                            
+                            <div class="profile-left">
+                                <div class="avatar-upload-container">
+                                    <div class="profile-avatar-large">
+                                        {% if user.avatar %}
+                                            <img src="{{ user.avatar.url }}" alt="{{ user.full_name }}" id="avatarPreview">
+                                        {% else %}
+                                            <img src="{% static 'main/img/icon/default-avatar.svg' %}" alt="Аватар" id="avatarPreview">
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="avatar-actions">
+                                        <div class="avatar-upload">
+                                            {{ form.avatar }}
+                                            <label for="{{ form.avatar.id_for_label }}" class="avatar-label">Изменить фото</label>
+                                        </div>
+                                        
+                                        {% if user.avatar %}
+                                        <button type="button" class="avatar-delete-btn" id="deleteAvatarBtn">
+                                            <span class="delete-icon">🗑️</span>
+                                            Удалить фото
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    
+                                    <div class="delete-option" id="deleteOption" style="display: none; margin-top: 15px; padding: 10px; background: #fff3f3; border-radius: 8px;">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="delete_avatar" id="deleteAvatarCheckbox" value="on">
+                                            <span class="checkbox-text">✓ Подтвердить удаление фото</span>
+                                        </label>
+                                        <p class="delete-hint">Отметьте, чтобы удалить фото при сохранении</p>
+                                    </div>
+                                    
+                                    <p class="avatar-hint">Поддерживаются JPG, PNG. Максимум 2 МБ</p>
+                                    
+                                    {% if form.avatar.errors %}
+                                    <div class="error-message">{{ form.avatar.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="profile-role-badge">
+                                    {% if user.role == 'admin' %}
+                                        Администратор
+                                    {% elif user.role == 'client' %}
+                                        Студент
+                                    {% else %}
+                                        Гость
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            
+                            <input type="checkbox" name="delete_avatar" id="deleteAvatarCheckbox" style="display: none;">
+                            
+                            
+                            <div class="profile-right">
+                                <div class="form-grid">
+                                    
+                                    <div class="form-field">
+                                        <label class="field-label">{{ form.full_name.label }}</label>
+                                        {{ form.full_name }}
+                                        {% if form.full_name.errors %}
+                                        <div class="error-message">{{ form.full_name.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    
+                                    <div class="form-field">
+                                        <label class="field-label">{{ form.phone.label }}</label>
+                                        {{ form.phone }}
+                                        {% if form.phone.errors %}
+                                        <div class="error-message">{{ form.phone.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    
+                                    <div class="form-field">
+                                        <label class="field-label">{{ form.email.label }}</label>
+                                        {{ form.email }}
+                                        {% if form.email.errors %}
+                                        <div class="error-message">{{ form.email.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    
+                                    <div class="form-field">
+                                        <label class="field-label">{{ form.city.label }}</label>
+                                        {{ form.city }}
+                                        {% if form.city.errors %}
+                                        <div class="error-message">{{ form.city.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    
+                                    <div class="form-field">
+                                        <label class="field-label">{{ form.vk_url.label }}</label>
+                                        {{ form.vk_url }}
+                                        {% if form.vk_url.errors %}
+                                        <div class="error-message">{{ form.vk_url.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    
+                                    <div class="form-field">
+                                        <label class="field-label">Дата регистрации</label>
+                                        <input type="text" 
+                                            value="{{ user.date_joined|date:'d.m.Y' }}" 
+                                            class="form-input" 
+                                            readonly 
+                                            disabled>
+                                    </div>
+                                </div>
+                                
+                                
+                                <div class="form-field full-width">
+                                    <label class="field-label">{{ form.bio.label }}</label>
+                                    {{ form.bio }}
+                                    {% if form.bio.errors %}
+                                    <div class="error-message">{{ form.bio.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                
+                                <div class="form-actions">
+                                    <button type="submit" class="btn--gold save-btn">
+                                        Сохранить изменения
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            
+            <section id="callback-section" class="section">
+                <div class="callback-block">
+                    <div class="callback-block__intro">
+                        <h2 class="section-title">Запросить обратный звонок</h2>
+                        <p class="section-subtitle">
+                            Оставьте номер — менеджер свяжется в течение рабочего дня.
+                            Можно указать удобное время или вопрос в комментарии.
+                        </p>
+
+                        {% if last_callback %}
+                        <div class="callback-last">
+                            <div class="callback-last__title">
+                                {% if last_callback.is_processed %}
+                                    <i class="fas fa-check-circle"></i> Последний запрос обработан
+                                {% else %}
+                                    <i class="fas fa-hourglass-half"></i> Последний запрос в работе
+                                {% endif %}
+                            </div>
+                            <div class="callback-last__meta">
+                                от {{ last_callback.created_at|date:'d.m.Y H:i' }},
+                                на номер {{ last_callback.phone }}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <form method="post" action="{% url 'callback_request' %}" class="callback-form">
+                        {% csrf_token %}
+
+                        <div class="form-field">
+                            <label class="field-label" for="id_phone">Телефон</label>
+                            {{ callback_form.phone }}
+                            {% if callback_form.phone.errors %}
+                                <div class="error-text">{{ callback_form.phone.errors|join:' ' }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-field">
+                            <label class="field-label" for="id_comment">Комментарий</label>
+                            {{ callback_form.comment }}
+                            {% if callback_form.comment.errors %}
+                                <div class="error-text">{{ callback_form.comment.errors|join:' ' }}</div>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="btn--gold callback-submit">
+                            Запросить звонок
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+
+<div id="offlineInfoModal" class="modal-overlay" style="display: none;">
+    <div class="modal-container" style="max-width: 450px;">
+        <div class="modal-header">
+            <div class="modal-header-content">
+                <div class="modal-title">Информация о курсе</div>
+                <div class="modal-subtitle">Детали проведения офлайн-обучения</div>
+            </div>
+            <button class="modal-close" onclick="closeOfflineModal()">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M13 1L1 13M1 1L13 13" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="modal-body" style="padding: 30px;">
+            
+            <div style="margin-bottom: 20px;">
+                <div style="font-size: 12px; color: rgba(206, 157, 82, 0.75); letter-spacing: -0.02em; margin-bottom: 5px;">Адрес проведения</div>
+                <div style="font-size: 16px; color: #202020; font-weight: 500;" id="offline-address">г. Ульяновск, ул. Северный Венец, д. 32</div>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <div style="font-size: 12px; color: rgba(206, 157, 82, 0.75); letter-spacing: -0.02em; margin-bottom: 5px;">Преподаватель</div>
+                <div style="font-size: 16px; color: #202020; font-weight: 500;" id="offline-teacher">Преподаватель уточняется</div>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <div style="font-size: 12px; color: rgba(206, 157, 82, 0.75); letter-spacing: -0.02em; margin-bottom: 5px;">Дата начала</div>
+                <div style="font-size: 16px; color: #202020; font-weight: 500;" id="offline-start-date">уточняется</div>
+            </div>
+            
+            <button class="btn--gold" onclick="closeOfflineModal()" style="width: 100%; height: 55px; margin-top: 20px;">
+                Закрыть
+            </button>
+        </div>
+    </div>
+</div>
+
+</div>
+
+  
+{% endblock content %}
