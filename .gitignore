@@ -79,7 +79,7 @@ db.sqlite3-journal
 # migrations/
 
 # Статические файлы в dev-режиме
-static/
+# static/
 
 # Environment variables
 .env
