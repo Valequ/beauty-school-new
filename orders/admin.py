@@ -55,8 +55,7 @@ class UserCourseAdmin(admin.ModelAdmin):
     search_fields = ('user__email', 'course__title')
     readonly_fields = (
         'progress_display',
-        'total_lessons',
-        'completed_lessons_count',
+
         'started_at',
         'completed_at',
     )
@@ -73,10 +72,9 @@ class UserCourseAdmin(admin.ModelAdmin):
             )
         }),
         ('Даты', {
-            'fields': ('started_at', 'offline_start_date', 'completed_at')
+            'fields': ('started_at', 'completed_at')
         }),
     )
-    actions = ('generate_certificates',)
 
     def progress_display(self, obj):
         return format_html(
@@ -94,69 +92,6 @@ class UserCourseAdmin(admin.ModelAdmin):
         elif not obj.is_completed and obj.completed_at:
             obj.completed_at = None
             obj.save(update_fields=['completed_at'])
-        obj.update_progress_counts()
 
-    def save_related(self, request, form, formsets, change):
-        super().save_related(request, form, formsets, change)
 
-    def changelist_view(self, request, extra_context=None):
-        """
-        После массового редактирования через list_editable (галочки 'Завершён'
-        в списке) Django вызывает save_model — но до версии 4.x он не всегда
-        триггерит наш автозапись completed_at. Гарантируем синхронизацию
-        на уровне запроса: все is_completed=True с пустым completed_at
-        получают дату сейчас, а снятие галки — сбрасывает дату.
-        """
-        response = super().changelist_view(request, extra_context)
-        if request.method == 'POST' and '_save' in request.POST:
-            UserCourse.objects.filter(
-                is_completed=True, completed_at__isnull=True,
-            ).update(completed_at=timezone.now())
-            UserCourse.objects.filter(
-                is_completed=False, completed_at__isnull=False,
-            ).update(completed_at=None)
-        return response
 
-    @admin.action(description='Сгенерировать сертификат (только для завершённых)')
-    def generate_certificates(self, request, queryset):
-        """
-        Генерирует PDF-сертификат для каждого выбранного завершённого курса.
-
-        Если у UserCourse уже есть сертификат — PDF перегенерируется поверх,
-        номер остаётся прежним. Это удобно при смене ФИО пользователя или
-        правках шаблона.
-        """
-        from certificates.models import Certificate
-        from certificates.pdf import build_certificate_file
-
-        created = 0
-        regenerated = 0
-        skipped = 0
-        for uc in queryset:
-            if not uc.is_completed:
-                skipped += 1
-                continue
-            cert, was_created = Certificate.objects.get_or_create(
-                user_course=uc,
-                defaults={'issued_by': request.user},
-            )
-            if not was_created and cert.pdf_file:
-                cert.pdf_file.delete(save=False)
-            build_certificate_file(cert)
-            if was_created:
-                created += 1
-            else:
-                regenerated += 1
-
-        parts = []
-        if created:
-            parts.append(f'создано: {created}')
-        if regenerated:
-            parts.append(f'перегенерировано: {regenerated}')
-        if skipped:
-            parts.append(f'пропущено (не завершён): {skipped}')
-        self.message_user(
-            request,
-            'Сертификаты — ' + ', '.join(parts) if parts else 'Нечего делать',
-            level=messages.SUCCESS if (created or regenerated) else messages.WARNING,
-        )

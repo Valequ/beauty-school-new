@@ -12,12 +12,16 @@
                      и увеличь доход!
                 </h2>
                 <div class="master-buttons">
-                    <button class="btn--gold master-btn">
-                        Перейти к обучениям
-                    </button>
-                    <button class="btn--white2 master-btn" data-modal="consultation">
-                        Оставить заявку
-                    </button>
+                    <a href="#master">
+                        <button class="btn--gold master-btn">
+                            Перейти к обучениям
+                        </button>
+                    </a>
+                    <a href="#consultation">
+                        <button class="btn--white2 master-btn" data-modal="consultation">
+                            Оставить заявку
+                        </button>
+                    </a>
                 </div>
             </div>
 
@@ -30,8 +34,8 @@
             </div>
         </div>
     </section>
-    <section class="catalog-section">
-    <h2>Направления обучения</h2>
+    <section class="catalog-section" id="master" >
+    <h2 >Направления обучения</h2 >
     <div class="catalog-page">
         
         <form method="GET" action="" class="catalog-filters" id="filterForm">
@@ -118,7 +122,7 @@
                         Сбросить
                     </a>
                 </div>
-                <input type="hidden" name="anchor" value="catalog">
+                <!-- <input type="hidden" name="anchor" value="catalog"> -->
             </div>
 
         </form>
@@ -129,119 +133,13 @@
         </div>
     </div>
 </section>
-        <div class="consultation-container" id="consultation">
-            <form class="consultation-form" 
-                id="consultationForm" 
-                action="{% url 'consultation_request' %}" 
-                method="post">
-                {% csrf_token %}
-                
-                <div class="form-header">
-                    <h2 class="form-title">
-                        Не знаете, какое направление выбрать? Записывайтесь на бесплатную консультацию
-                    </h2>
-                    <p class="form-subtitle">
-                        Оставьте свои контакты, и мы свяжемся <br> с вами удобным для вас способом
-                    </p>
-                </div>
-                <div class="form-fields">
-                    <div class="form-group22">
-                        <div class="input-wrapper">
-                            <input type="text" 
-                                id="fullName" 
-                                name="fullName" 
-                                class="form-input"
-                                placeholder="Ваше имя и фамилия"
-                                value="{{ user_full_name|default:'' }}"
-                                {% if user_full_name %}readonly{% endif %}
-                                required>
-                            <div class="input-icon">
-                                <i class="fas fa-user"></i>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-group2">
-                        <div class="input-wrapper">
-                            <input type="tel" 
-                                id="phone" 
-                                name="phone" 
-                                class="form-input"
-                                placeholder="Номер телефона"
-                                value="{{ user_phone|default:'' }}"
-                                {% if user_phone %}readonly{% endif %}
-                                required>
-                            <div class="input-icon">
-                                <i class="fas fa-phone"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="contact-methods">
-                    <h3 class="contact-methods-title">Как с вами связаться?</h3>
-                    
-                    <div class="radio-group">
-                        <label class="radio-label">
-                            <input type="radio" 
-                                name="contactMethod" 
-                                value="call" 
-                                class="radio-input"
-                                checked>
-                            <span class="radio-custom"></span>
-                            <span class="radio-text">Позвоните мне по телефону</span>
-                        </label>
 
-                        <label class="radio-label">
-                            <input type="radio" 
-                                name="contactMethod" 
-                                value="telegram" 
-                                class="radio-input">
-                            <span class="radio-custom"></span>
-                            <span class="radio-text">Напишите мне в Telegram</span>
-                        </label>
-
-                        <label class="radio-label">
-                            <input type="radio" 
-                                name="contactMethod" 
-                                value="email" 
-                                class="radio-input">
-                            <span class="radio-custom"></span>
-                            <span class="radio-text">Свяжитесь по Email</span>
-                        </label>
-                    </div>
-                </div>
-                
-                <div class="consent-group">
-                    <label class="checkbox-label">
-                        <input type="checkbox" 
-                            id="consent" 
-                            name="consent" 
-                            class="checkbox-input"
-                            required>
-                        <span class="checkbox-custom"></span>
-                        <span class="checkbox-text">
-                            Я подтверждаю ознакомление с Политикой и даю <br> согласие на обработку персональных данных
-                        </span>
-                    </label>
-                </div>
-                
-                <button type="submit" class="btn_consultation btn--gold">
-                    Отправить данные
-                </button>
-            </form>
-            
-            <div class="consultation-visual">
-                <img src="{% static 'main/img/decor/Ксения_диплом.svg' %}" 
-                    alt="Консультация специалиста" 
-                    class="visual-main-image">
-            </div>
-        </div>
+        
+        {% include 'main/partials/consultation.html' %}
         {% include 'main/partials/reviews_block.html' %}
         <section class="frequent-questions">
             <div class="questions-content">
                 <h2>Ответы на часто задаваемые вопросы</h2>
-                
-                
                 {% if faqs %}
                 <div class="questions-all">
                     <div class="faq-accordion">
@@ -279,5 +177,6 @@
         </section>
 
 </div>
+
 
 {% endblock content %}

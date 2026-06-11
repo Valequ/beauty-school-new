@@ -12,15 +12,14 @@
                         <div class="course-info">
                             
                             <h3 class="course-title">{{ course.title }}</h3>
-                            <p class="course-description">{{ course.short_description }}</p>
-                            
-                            <div class="course-tags">
+                            <div class="course-meta2">
+                                <span class="course-hours">Кол-во часов: {{ course.duration_hours }}</span>
+                                <span class="course-description">{{ course.short_description|truncatewords:20 }}</span>
                                 
-                                {% if course.duration_hours %}
-                                
-                                {% endif %}
                             </div>
-                            
+
+
+    
                             <div class="course-footer">
                                 <div class="course-price">
                                     {% if course.get_min_price > 0 %}

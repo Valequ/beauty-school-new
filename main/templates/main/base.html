@@ -11,11 +11,9 @@
     <link rel="stylesheet" href="{% static 'main/css/fonts.css' %}?v={{ cache_bust }}">
     <link rel="stylesheet" href="{% static 'main/css/masters.css' %}?v={{ cache_bust }}">
     <link rel="stylesheet" href="{% static 'main/css/register.css' %}?v={{ cache_bust }}">
-    <link rel="stylesheet" href="{% static 'main/css/chat.css' %}?v={{ cache_bust }}">
+    <link rel="stylesheet" href="{% static 'main/css/fontawesome/css/all.min.css' %}">
     
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="{% static 'main/js/js.js' %}" defer></script>
-    <script src="{% static 'main/js/chat.js' %}" defer></script>
     
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
     <title>Document</title>
@@ -39,6 +37,7 @@
                         <a href="{% url 'free_course:index' %}">Мини-курс</a>
                         <a href="{% url 'about' %}">О центре</a>
                         <a href="{% url 'contacts' %}">Контакты</a>
+                        <a href="{% url 'license' %}">Лицензия</a>
                     </div>
                     <div class="login">
 
@@ -55,41 +54,18 @@
             {% if messages %}
             <div class="gold-messages-container">
                 {% for message in messages %}
-                <div class="gold-message gold-message-{{ message.tags }}" data-message-id="{{ forloop.counter }}">
+                <div class="gold-message gold-message-{{ message.tags }}">
                     <div class="gold-message-content">
                         <div class="gold-message-icon">
-                            {% if message.tags == 'success' %}
-                                <span class="gold-icon">✓</span>
-                            {% elif message.tags == 'error' or message.tags == 'danger' %}
-                                <span class="gold-icon">✗</span>
-                            {% elif message.tags == 'warning' %}
-                                <span class="gold-icon">⚠</span>
-                            {% else %}
-                                <span class="gold-icon">ℹ</span>
+                            {% if message.tags == 'success' %}✓
+                            {% elif message.tags == 'error' or message.tags == 'danger' %}✗
+                            {% elif message.tags == 'warning' %}⚠
+                            {% else %}ℹ
                             {% endif %}
                         </div>
-                        
-                        
-                        <div class="gold-message-text">
-                            <div class="gold-message-title">
-                                {% if message.tags == 'success' %}
-                                    <span class="gold-title-text">Успех</span>
-                                {% elif message.tags == 'error' or message.tags == 'danger' %}
-                                    <span class="gold-title-text">Ошибка</span>
-                                {% elif message.tags == 'warning' %}
-                                    <span class="gold-title-text">Внимание</span>
-                                {% else %}
-                                    <span class="gold-title-text">Уведомление</span>
-                                {% endif %}
-                                <span class="gold-title-dot">•</span>
-                                <span class="gold-title-time">Только что</span>
-                            </div>
-                            <div class="gold-message-body">{{ message }}</div>
-                        </div>
+                        <div class="gold-message-text">{{ message }}</div>
                     </div>
-                    <div class="gold-progress-bar">
-                        <div class="gold-progress-fill"></div>
-                    </div>
+                    <div class="gold-progress-bar"><div class="gold-progress-fill"></div></div>
                 </div>
                 {% endfor %}
             </div>
@@ -111,17 +87,16 @@
                         <div class="contacts_soc">
                             <p class="contact_zag">Для связи:</p>
                             <div class="contacts_soc_all">
-                                <a>+7 951 999-99-99</a>
-                                <a>почта @mail.ru</a>
+                                <a href="tel:+79519999999">+7 951 999-99-99</a>
+                                <a href="mailto:beauty_center@mail.ru">почта beauty_center@mail.ru</a>
                             </div>
                         </div>
                         <div class="contacts_soc">
                             <p class="contact_zag">Социальные сети:</p>
                             <div class="contacts_soc_all">
-                                <a>Instagram*</a>
-                                <a>Telegram</a>
-                                <a>Whats’App</a>
-                                <a>ВКонтакте</a>
+                                <a href="#" target="_blank" rel="noopener noreferrer">MAX</a> 
+                                <a href="#" target="_blank" rel="noopener noreferrer">ВКонтакте личая страница</a>
+                                <a href="#" target="_blank" rel="noopener noreferrer">ВКонтакте cообщество</a>
                             </div>
                             <p class="meta">* Meta признана экстремистской организацией <br>и запрещена на территории России</p>
                         </div>
@@ -135,13 +110,31 @@
                     </div>
                     <div class="line"></div>
                     <div class="licenses">
-                        <p>ООО «ПОЭТИКА-МЕДИКАЛ»ОГРН </p>
-                        <p>Лицензия  здравоохранения Хабаровского края</p>
+                        <p>ИП Подшивалова Ксения Алексеевна</p>
+                        <p>Лицензия на образование: Министерство образования и науки Челябинской области</p>
                     </div>
                 </div>
 
             </div>
         </footer>
+    </div>
+    <!-- Плавающие иконки соцсетей -->
+    <div class="social-floating">
+        <a href="https://vk.com/" 
+        class="social-floating__item social-floating__item--vk" 
+        target="_blank" 
+        rel="noopener noreferrer">
+            <i class="fab fa-vk"></i>
+            <span class="social-floating__tooltip">Написать в VK</span>
+        </a>
+        
+        <a href="https://max.ru/" 
+        class="social-floating__item social-floating__item--max" 
+        target="_blank" 
+        rel="noopener noreferrer">
+            <img src="{% static 'main/img/icon/maxw.png' %}" alt="">
+            <span class="social-floating__tooltip">Написать в MAX</span>
+        </a>
     </div>
 
 

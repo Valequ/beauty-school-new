@@ -12,7 +12,5 @@ urlpatterns = [
     path('admin-dashboard/', admin_views.admin_dashboard, name='admin_dashboard'),
     path('admin-dashboard/export/orders.csv', admin_views.export_orders_csv, name='export_orders_csv'),
     path('admin-dashboard/export/users.csv', admin_views.export_users_csv, name='export_users_csv'),
-    path('admin-dashboard/export/reviews.csv', admin_views.export_reviews_csv, name='export_reviews_csv'),
     path('admin-dashboard/export/callbacks.csv', admin_views.export_callbacks_csv, name='export_callbacks_csv'),
-    path('admin-dashboard/export/consultations.csv', admin_views.export_consultations_csv, name='export_consultations_csv'),
 ]

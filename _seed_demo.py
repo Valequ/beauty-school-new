@@ -22,8 +22,6 @@ from catalog.models import Course, GlobalFAQ, Tariff
 from orders.models import Order, UserCourse
 from schedules.models import ScheduleSlot
 from reviews.models import Review
-from certificates.models import Certificate
-from certificates.pdf import build_certificate_file
 
 U = get_user_model()
 
@@ -31,7 +29,11 @@ U = get_user_model()
 def clean():
     print('Чистим демо-данные…')
     GlobalFAQ.objects.filter(order__gte=900).delete()
-    Certificate.objects.filter(user_course__user__email__startswith='demo_').delete()
+    try:
+        from certificates.models import Certificate
+        Certificate.objects.filter(user_course__user__email__startswith='demo_').delete()
+    except ImportError:
+        pass
     UserCourse.objects.filter(user__email__startswith='demo_').delete()
     Order.objects.filter(user__email__startswith='demo_').delete()
     Review.objects.filter(user__email__startswith='demo_').delete()
@@ -44,6 +46,7 @@ def clean():
 
 
 def seed():
+    # Создаём пользователей
     client = U.objects.create_user(
         username='demo_client', email='demo_client@test.local',
         password='demopass123', full_name='Анна Иванова',
@@ -51,6 +54,7 @@ def seed():
     )
     client.role = 'client'
     client.save()
+    
     teacher = U.objects.create_user(
         username='demo_teacher', email='demo_teacher@test.local',
         password='demopass123', full_name='Мария Петрова',
@@ -58,250 +62,273 @@ def seed():
     )
     teacher.role = 'teacher'
     teacher.save()
+    
     admin = U.objects.create_superuser(
         username='demo_admin', email='demo_admin@test.local',
         password='demopass123', full_name='Светлана Иванова',
     )
     print(f'  users: client={client.username} teacher={teacher.username} admin={admin.username}')
 
-
-    course_online = Course.objects.create(
-        title='Демо: Визаж онлайн',
-        slug='demo-visazh-online',
+    # ========== 1. Ручная липоплатика (офлайн) ==========
+    course_manual_lipo = Course.objects.create(
+        title='Демо: Ручная липоплатика',
+        slug='demo-ruchnaya-lipolitika',
         course_type='master',
         short_description=(
-            'Онлайн-программа по макияжу для начинающих мастеров. '
-            '40 академических часов, разбор работ куратором.'
+            'Офлайн-интенсив по ручной коррекции фигуры без аппаратов. '
+            'Работа с жировыми отложениями, целлюлитом, моделирование силуэта.'
         ),
         full_description=(
-            'Курс подойдёт тем, кто впервые берёт в руки кисти и хочет '
-            'выстроить базовую технологию макияжа — от подготовки кожи до '
-            'коррекции формы лица. Вся теория в видео, все практики — на '
-            'собственных моделях с обратной связью куратора в течение 48 часов. '
-            'По итогам курса ученик собирает портфолио из пяти работ и '
-            'получает сертификат ООО «ПОЭТИКА-МЕДИКАЛ».'
+            'Курс для косметологов и массажистов, которые хотят освоить '
+            'глубокую проработку жировой ткани и лимфодренаж. Техники работают '
+            'на лице, животе, бёдрах, ягодицах. Только практика — без пилингов и инъекций.'
         ),
         program=(
-            'Подготовка и санитария\n'
-            '- Санитарные нормы и рабочее место визажиста\n'
-            '- Инструменты, кисти, спонжи, уход за ними\n'
-            '- Гигиена, дезинфекция, работа с разным типом кожи\n'
-            'Основы декоративной косметики\n'
-            '- Типы кожи и подготовка перед макияжем\n'
-            '- Колористика и подбор тонального средства\n'
-            '- Хайлайтеры, румяна, контуринг\n'
-            'Архитектура лица\n'
-            '- Форма лица и коррекция тоном\n'
-            '- Брови: прорисовка, цвет, окрашивание\n'
-            '- Губы: контур, стойкость, подбор оттенка\n'
-            'Техники макияжа\n'
-            '- Дневной макияж\n'
-            '- Вечерний smoky\n'
-            '- Свадебный и фотомакияж с учётом освещения\n'
-            'Портфолио и соцсети\n'
-            '- Композиция фотосессии и подбор моделей\n'
-            '- Оформление Instagram и Telegram\n'
-            '- Работа с первыми клиентами и ценообразование'
+            'Анатомия жировой ткани и лимфоток\n'
+            '- Типы жировых отложений\n'
+            '- Лимфодренажные пути и застойные зоны\n'
+            'Техники ручного воздействия\n'
+            '- Глубокое разминание, пощипывание, скручивание\n'
+            '- Вакуумный массаж (банками)\n'
+            '- Работа с отёками и фиброзом\n'
+            'Коррекция проблемных зон\n'
+            '- Живот: липолитический массаж\n'
+            '- Бёдра и ягодицы: anti-целлюлит\n'
+            '- Руки и спина: подтяжка и рельеф\n'
+            'Алгоритм процедуры\n'
+            '- Разогрев, диагностика, воздействие\n'
+            '- Противопоказания и ограничения\n'
+            '- Домашние рекомендации клиенту'
         ),
-        format='online',
-        level='beginner',
-        duration_hours=40,
-        main_image='courses/demo-online.jpg',
-        getcourse_link='https://getcourse.example.com/demo-makeup',
+        format='offline',
+        level='advanced',
+        duration_hours=48,
+        main_image='courses/demo-manual-lipo.jpg',
         total_classes=8,
         is_active=True,
         show_on_homepage=True,
     )
     Tariff.objects.create(
-        course=course_online, name='Стандарт', price=15000, old_price=20000,
+        course=course_manual_lipo, name='Базовый', price=35000,
         features=(
-            'Доступ к видео на 12 месяцев\n'
-            'Письменная обратная связь куратора\n'
-            'Доступ в чат потока\n'
+            '8 учебных дней в студии\n'
+            'Раздаточный материал\n'
+            'Доступ в чат группы\n'
             'Сертификат о прохождении'
         ),
         results=(
-            'Портфолио из 5 работ\n'
-            'Базовая технология дневного и вечернего макияжа\n'
-            'Собственная палитра рабочих средств\n'
-            'Готовность принимать первых клиентов'
+            'Протокол ручной коррекции фигуры\n'
+            'Навык работы с жировыми отложениями\n'
+            'Готовая услуга для внедрения в прайс'
         ),
-        tariff_type='standard',
+        tariff_type='standard', is_featured=True,
     )
     Tariff.objects.create(
-        course=course_online, name='Премиум', price=25000,
+        course=course_manual_lipo, name='Премиум', price=55000,
         features=(
-            'Всё, что входит в «Стандарт»\n'
-            'Персональный куратор на связи 5 дней в неделю\n'
-            'Голосовой разбор каждой практики\n'
-            'Два индивидуальных Zoom-созвона'
+            'Всё из "Базового"\n'
+            'Персональный куратор-наставник\n'
+            'Отработка на модели под наблюдением\n'
+            'Чек-листы протоколов в подарок'
         ),
         results=(
-            'Портфолио из 10 работ\n'
-            'Продвинутые техники (glass-skin, графика век, вечерний образ)\n'
-            'Навык ведения клиента от консультации до повторной записи\n'
-            'Сертификат с отметкой об углублённой программе'
+            'Уверенное владение 4 техниками\n'
+            'Возможность проводить курсы для мастеров\n'
+            'Фирменный сертификат с печатью'
         ),
-        tariff_type='premium', is_featured=True,
+        tariff_type='premium',
     )
+    print(f'  1. Ручная липоплатика — ok')
 
-    course_offline = Course.objects.create(
-        title='Демо: Трихология офлайн',
-        slug='demo-trihologia-offline',
+    # ========== 2. SPA-массаж (офлайн) ==========
+    course_spa = Course.objects.create(
+        title='Демо: SPA-массаж',
+        slug='demo-spa-massage',
         course_type='master',
         short_description=(
-            'Пятидневный офлайн-интенсив в студии на Арбате. '
-            'Только практика — диагностика кожи головы, подбор ухода, массаж.'
+            'Полное погружение в SPA-ритуалы: техники массажа, обёртывания, '
+            'ароматерапия. Работа с телом и энергией.'
         ),
         full_description=(
-            'Курс рассчитан на практикующих парикмахеров и косметологов, '
-            'которые хотят расширить услугу до полноценной трихологической '
-            'консультации. Пять учебных дней по 6 часов — работа в парах и '
-            'с приглашёнными моделями под наблюдением преподавателя.'
+            'Курс для тех, кто хочет добавить в прайс премиальные SPA-услуги. '
+            'Изучаем массажные техники разных стран мира, работу с эфирными '
+            'маслами, стоун-терапию, обёртывания и скрабирование.'
         ),
         program=(
-            'Диагностика\n'
-            '- Анатомия и физиология кожи головы\n'
-            '- Работа с трихоскопом\n'
-            '- Опрос клиента, выявление жалоб\n'
-            'Основные состояния\n'
-            '- Перхоть и виды себореи\n'
-            '- Выпадение и типы алопеции\n'
-            '- Чувствительная кожа и раздражения\n'
-            'Средства и уход\n'
-            '- Ампулы и сыворотки\n'
-            '- Пилинги и маски\n'
-            '- Индивидуальные схемы ухода\n'
-            'Процедуры в студии\n'
-            '- Техника трихологического массажа\n'
-            '- Глубокое очищение\n'
-            '- Коррекция плана ухода\n'
-            'Работа с клиентом\n'
-            '- Карта клиента и фиксация результатов\n'
-            '- Повторные визиты и контроль динамики\n'
-            '- Рекомендации по домашнему уходу'
+            'SPA-философия и подготовка пространства\n'
+            '- Ароматы, музыка, освещение\n'
+            '- Этикет и встреча клиента\n'
+            'Классические SPA-техники\n'
+            '- Шведский SPA-массаж\n'
+            '- Балийский массаж\n'
+            '- Ломи-ломи (гавайский)\n'
+            '- Стоун-терапия (горячие камни)\n'
+            'Обёртывания и скрабы\n'
+            '- Водорослевое обёртывание\n'
+            '- Шоколадное обёртывание\n'
+            '- Солевые и кофейные скрабы\n'
+            'Ароматерапия\n'
+            '- Подбор эфирных масел\n'
+            '- Составление SPA-программы под клиента'
         ),
         format='offline',
-        level='intermediate',
-        duration_hours=32,
-        main_image='courses/demo-offline.jpg',
-        total_classes=5,
+        level='beginner',
+        duration_hours=40,
+        main_image='courses/demo-spa.jpg',
+        total_classes=7,
         is_active=True,
         show_on_homepage=True,
     )
     Tariff.objects.create(
-        course=course_offline, name='Базовый', price=28000,
+        course=course_spa, name='Стандарт', price=28000,
         features=(
-            '5 учебных дней по 6 часов в студии\n'
-            'Раздаточный материал и рабочая тетрадь\n'
-            'Доступ в общий чат группы\n'
-            'Сертификат о прохождении'
+            '7 учебных дней в студии\n'
+            'Набор эфирных масел для практики\n'
+            'Доступ в закрытый чат'
         ),
         results=(
-            'Уверенная диагностика состояния кожи головы\n'
-            'Собственный протокол трихологической процедуры\n'
-            'Карта клиента, готовая к использованию в работе\n'
-            'Навык работы с трихоскопом'
+            'Готовые SPA-программы: 3 вида массажа + 2 обёртывания\n'
+            'Навык работы с камнями и маслами'
         ),
         tariff_type='standard',
     )
+    print(f'  2. SPA-массаж — ok')
 
-    course_mixed = Course.objects.create(
-        title='Демо: Тренер-методист (гибрид)',
-        slug='demo-trener-gibrid',
-        course_type='trainer',
+    # ========== 3. Классические техники (онлайн) ==========
+    course_classic = Course.objects.create(
+        title='Демо: Классические техники массажа',
+        slug='demo-classic-techniques',
+        course_type='master',
         short_description=(
-            'Гибридная программа для тех, кто хочет преподавать '
-            'бьюти-дисциплины. Онлайн-теория и два офлайн-мастер-класса.'
+            'База массажа для новичков и практикующих. '
+            'Научитесь уверенно делать классический массаж всего тела.'
         ),
         full_description=(
-            'Курс объединяет методическую подготовку (онлайн) и практические '
-            'офлайн-сессии. Ученик учится разбивать свой опыт на блоки, '
-            'формулировать учебные цели, писать программу обучения и выходить '
-            'к аудитории — от видео-урока до живого мастер-класса.'
+            'Курс построен на отработке приёмов: поглаживание, растирание, '
+            'разминание, вибрация. Разбираем анатомию мышц, зоны риска, '
+            'противопоказания. Учимся выстраивать сеанс без вреда для спины.'
         ),
         program=(
-            'Роль тренера\n'
-            '- Кого и чему учить, поиск своей ниши\n'
-            '- Формулирование оффера\n'
-            '- Позиционирование и личный бренд\n'
-            'Методика обучения\n'
-            '- Цели, задачи, измеримые критерии\n'
-            '- Разминка, теория, практика, рефлексия\n'
-            '- Домашние задания и обратная связь\n'
-            'Форматы курсов\n'
-            '- Видеоформат: свет, звук, монтаж\n'
-            '- Офлайн-формат: аудитория, оборудование, расписание\n'
-            '- Гибридные программы: сочетание форматов\n'
-            'Организация и юриспруденция\n'
-            '- Помещение, техника, расходные материалы\n'
-            '- Лицензирование и договоры с учениками\n'
-            '- Налоги, самозанятость, ИП, ООО\n'
-            'Живые мастер-классы\n'
-            '- Мастер-класс №1: разбор подготовленного занятия\n'
-            '- Мастер-класс №2: проведение демо-урока с аудиторией\n'
-            '- Анализ записи, работа над ошибками'
+            'Основы классического массажа\n'
+            '- Показания и противопоказания\n'
+            '- Эргономика и подготовка рук\n'
+            'Приёмы классики\n'
+            '- Поглаживание (поверхностное и глубокое)\n'
+            '- Растирание (крестообразное, пиление)\n'
+            '- Разминание (ординарное, двойное кольцевое)\n'
+            '- Вибрация (пунктирная, лабильная)\n'
+            'Анатомические зоны\n'
+            '- Массаж спины и шеи\n'
+            '- Массаж рук и плечевого пояса\n'
+            '- Массаж ног и стоп\n'
+            '- Массаж живота и груди'
         ),
-        format='mixed',
-        level='advanced',
-        duration_hours=60,
-        main_image='courses/demo-mixed.jpg',
-        getcourse_link='https://getcourse.example.com/demo-trainer',
-        total_classes=12,
+        format='online',
+        level='beginner',
+        duration_hours=30,
+        main_image='courses/demo-classic.jpg',
+        getcourse_link='https://getcourse.example.com/demo-classic',
+        total_classes=10,
         is_active=True,
     )
     Tariff.objects.create(
-        course=course_mixed, name='Полный', price=45000,
+        course=course_classic, name='Базовый', price=12000,
         features=(
-            'Онлайн-блок — 8 видео-уроков и методические материалы\n'
-            'Два офлайн-мастер-класса в студии\n'
-            'Индивидуальный наставник на весь курс\n'
-            'Разбор домашних заданий и итогового мастер-класса\n'
-            'Сертификат тренера-методиста'
+            'Видео-лекции с доступом 12 месяцев\n'
+            'Чат с куратором\n'
+            'Сертификат'
         ),
         results=(
-            'Собственная методическая программа курса\n'
-            'Готовый шаблон договора и офферной страницы\n'
-            'Опыт проведения двух живых занятий\n'
-            'Навык выстраивать обратную связь и план развития ученика'
+            'Уверенное знание 4 приёмов массажа\n'
+            'Готовность к работе в салоне'
         ),
-        tariff_type='premium',
+        tariff_type='basic',
     )
-    print(f'  courses: online+offline+mixed (3 шт)')
+    print(f'  3. Классические техники — ok')
 
+    # ========== 4. Ручная липосакция (офлайн) ==========
+    course_lipo = Course.objects.create(
+        title='Демо: Ручная липосакция (безоперационная)',
+        slug='demo-ruchnaya-liposaktsiya',
+        course_type='master',
+        short_description=(
+            'Интенсив по коррекции локальных жировых ловушек. '
+            'Липолитический массаж, вакуумные банки, ручное моделирование.'
+        ),
+        full_description=(
+            'Программа для продвинутых мастеров. Изучаем точечное воздействие '
+            'на жировые отложения в зонах живота, галифе, коленей, рук. '
+            'Добавляем техники лимфодренажа и постизометрической релаксации.'
+        ),
+        program=(
+            'Диагностика жировых ловушек\n'
+            '- Типы целлюлита и фиброза\n'
+            '- Картирование проблемных зон\n'
+            'Инструментальные техники\n'
+            '- Вакуумно-роликовый массаж\n'
+            '- Миофасциальное воздействие\n'
+            '- Перкуссионные методики\n'
+            'Ручные приёмы\n'
+            '- Щипковый липомассаж\n'
+            '- Скручивание и раскатывание\n'
+            '- Глубокое разминание\n'
+            'Послепроцедурный уход\n'
+            '- Рекомендации по питанию\n'
+            '- Домашние упражнения и лимфодренаж'
+        ),
+        format='offline',
+        level='advanced',
+        duration_hours=36,
+        main_image='courses/demo-lipo.jpg',
+        total_classes=6,
+        is_active=True,
+    )
+    Tariff.objects.create(
+        course=course_lipo, name='Стандарт', price=39000,
+        features=(
+            '6 очных занятий в студии\n'
+            'Раздаточные материалы\n'
+            'Чат поддержки 24/7'
+        ),
+        results=(
+            'Готовая услуга "безоперационная липосакция"\n'
+            'Устойчивый результат у первых 5 клиентов'
+        ),
+        tariff_type='standard', is_featured=True,
+    )
+    print(f'  4. Ручная липосакция — ok')
+
+    # Создаём заказы
     order_active = Order.objects.create(
-        user=client, course=course_online, tariff=course_online.tariffs.first(),
-        amount=Decimal('15000.00'), payment_method='card',
+        user=client, course=course_manual_lipo, tariff=course_manual_lipo.tariffs.first(),
+        amount=Decimal('35000.00'), payment_method='card',
         status='paid', paid_at=timezone.now() - timedelta(days=3),
-        format_type='online',
+        format_type='offline',
     )
     uc_active = UserCourse.objects.create(
-        user=client, course=course_online, tariff=order_active.tariff, order=order_active,
-        total_lessons=8, total_classes=8,
-        completed_classes=3, completed_lessons_count=3,
+        user=client, course=course_manual_lipo, tariff=order_active.tariff, order=order_active,
+        total_classes=8,
+        completed_classes=2,
         is_completed=False,
     )
 
     order_done = Order.objects.create(
-        user=client, course=course_mixed, tariff=course_mixed.tariffs.first(),
-        amount=Decimal('45000.00'), payment_method='card',
-        status='paid', paid_at=timezone.now() - timedelta(days=60),
-        format_type='mixed',
+        user=client, course=course_classic, tariff=course_classic.tariffs.first(),
+        amount=Decimal('12000.00'), payment_method='card',
+        status='paid', paid_at=timezone.now() - timedelta(days=30),
+        format_type='online',
     )
     uc_done = UserCourse.objects.create(
-        user=client, course=course_mixed, tariff=order_done.tariff, order=order_done,
-        total_lessons=12, total_classes=12,
-        completed_classes=12, completed_lessons_count=12,
-        is_completed=True, completed_at=timezone.now() - timedelta(days=5),
+        user=client, course=course_classic, tariff=order_done.tariff, order=order_done,
+        total_classes=10,
+        completed_classes=10,
+        is_completed=True, completed_at=timezone.now() - timedelta(days=2),
     )
     print(f'  orders: 1 активный + 1 завершённый')
 
-    cert = Certificate.objects.create(user_course=uc_done, issued_by=admin)
-    build_certificate_file(cert)
-    print(f'  certificate: {cert.number} ({cert.pdf_file.size} bytes)')
-
+    # Расписание
     today = timezone.now().date()
-    for delta_days, course in [(2, course_offline), (5, course_offline), (9, course_mixed)]:
+    for delta_days, course in [(2, course_manual_lipo), (5, course_spa), (9, course_lipo)]:
         ScheduleSlot.objects.create(
             course=course,
             teacher_user=teacher,
@@ -309,46 +336,36 @@ def seed():
             date=today + timedelta(days=delta_days),
             start_time='10:00',
             end_time='14:00',
-            location='Студия «Арбат», Москва, ул. Арбат 15',
-            max_students=6,
+            location='Студия Beauty School, г. Миасс',
+            max_students=8,
             status='active',
         )
     print(f'  schedule slots: 3 будущих')
 
+    # Отзывы
     Review.objects.create(
-        user=client, course=course_mixed, rating=5,
-        text='Отличный курс! Преподаватель объясняет понятно.',
+        user=client, course=course_manual_lipo, rating=5,
+        text='Отличный интенсив! За 6 занятий ушли объёмы с живота на 2 см.',
         is_approved=True, is_visible_on_main=True,
-        approved_at=timezone.now() - timedelta(days=3),
+        approved_at=timezone.now() - timedelta(days=1),
     )
     Review.objects.create(
-        user=client, course=course_online, rating=4,
-        text='Хороший курс, но хотелось бы больше практики (на модерации).',
-        is_approved=False,
+        user=client, course=course_classic, rating=4,
+        text='Хорошая база, всё понятно. Жаль мало практики в онлайне.',
+        is_approved=True,
     )
-    print(f'  reviews: 2 (одобрен + на модерации)')
+    print(f'  reviews: 2 отзыва')
 
+    # FAQ
     faqs = [
-        ('general', 'Как проходит обучение в Beauty School?',
-         'Онлайн-курсы построены на видео-уроках с пожизненным доступом и обратной связью куратора. '
-         'Офлайн-программы проходят в студии на Арбате: шесть учебных часов в день в составе небольшой группы. '
-         'Гибридные курсы совмещают теорию онлайн и практику в студии.'),
-        ('general', 'Какой документ я получу по окончании?',
-         'По каждой завершённой программе выдаётся сертификат центра. Для курсов, предусматривающих '
-         'дополнительное профессиональное образование, дополнительно оформляется диплом государственного '
-         'образца с регистрацией в ФИС ФРДО.'),
-        ('general', 'Можно ли оплатить обучение в рассрочку?',
-         'Да. Доступна рассрочка без процентов на 2–3 платежа на любом тарифе. Первый платёж вносится '
-         'при оформлении, остальные — по графику, согласованному с менеджером.'),
-        ('master', 'Подойдёт ли курс, если у меня нет опыта в бьюти?',
-         'Базовые программы для мастеров начинаются «с нуля»: мы даём теорию, санитарные нормы и ведём '
-         'ученика через все отработки под присмотром куратора. Предыдущий опыт желателен, но не обязателен.'),
-        ('master', 'Что входит в тариф «Премиум»?',
-         'В Премиум добавляются персональный куратор на весь курс, индивидуальные Zoom-разборы работ '
-         'и расширенное портфолио. Подробный перечень виден на странице каждого курса в блоке «Тарифы».'),
-        ('trainer', 'Нужен ли опыт преподавания, чтобы пойти на «Тренер-методист»?',
-         'Нет, программа рассчитана на практикующих мастеров, которые ещё не преподают. В первом блоке '
-         'мы разбираем методику с нуля, а в двух офлайн-мастер-классах — закрепляем её на живой аудитории.'),
+        ('general', 'Подойдёт ли курс "Ручная липоплатика" без медицинского образования?',
+         'Да, курс разработан специально для косметологов и массажистов без врачебного диплома. Освоить техники можно с любым профильным образованием beauty-сферы.'),
+        ('general', 'Выдаётся ли сертификат после курса?',
+         'Да, после каждого курса вы получаете сертификат установленного образца. Для программ с гос. лицензией — диплом с внесением в ФИС ФРДО.'),
+        ('master', 'Сколько длится обучение на SPA-массажиста?',
+         '7 учебных дней в студии + 14 дней самостоятельной отработки. По окончании вы сможете проводить SPA-программы любой сложности.'),
+        ('master', 'Можно ли оплатить обучение в рассрочку?',
+         'Да, рассрочка без процентов доступна на любой тариф. Первый платёж — 50%.'),
     ]
     for idx, (qtype, q, a) in enumerate(faqs):
         GlobalFAQ.objects.create(
@@ -358,7 +375,7 @@ def seed():
             order=900 + idx,
             is_active=True,
         )
-    print(f'  FAQ: {len(faqs)} \u0437\u0430\u043f\u0438\u0441\u0435\u0439')
+    print(f'  FAQ: {len(faqs)} записей')
 
 
 if __name__ == '__main__':
@@ -377,10 +394,8 @@ if __name__ == '__main__':
     print('  Админ:        username=demo_admin        password=demopass123')
     print()
     print('Что посмотреть:')
-    print('  /                    — главная (FAQ, форма консультации)')
+    print('  /                    — главная')
     print('  /catalog/for_masters/— каталог для мастеров')
     print('  /users/login/        — форма логина')
-    print('  /users/profile/      — ЛК (разный для роли client/teacher/admin)')
-    print('  /free-course/        — бесплатный мини-курс (нужен логин)')
-    print('  (floating-чат снизу справа — на любой странице залогиненного)')
-    print('  /admin/              — Django-админка (demo_admin)')
+    print('  /users/profile/      — ЛК')
+

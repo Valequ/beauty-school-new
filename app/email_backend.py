@@ -59,8 +59,13 @@ class ResendBackend(BaseEmailBackend):
 
     def _send(self, message):
         """Отправляет одно сообщение. Возвращает True при успехе."""
+        print(f"🔑 API Key exists: {bool(self.api_key)}")
+        if not self.api_key:
+            print("❌ API ключ не загружен!")
+            return False
+        
         payload = self._build_payload(message)
-
+        
         try:
             response = requests.post(
                 RESEND_API_URL,

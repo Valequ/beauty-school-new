@@ -75,6 +75,7 @@ border: none;
     width: 274px;
     height: 55px;
 }
+
 .btn--white {
     background: white;
     color: #CE9D52;
@@ -115,11 +116,13 @@ height: 55px;
     color: #CE9D52;}
 
 .content_index { }
-.conteiner {
-    max-width: 1400px; 
-    width: 100%; 
-    width: 1160px;
+
+.container {
+    max-width: 1400px;
+    width: 100%;
     margin: 0 auto;
+    padding: 0 20px;
+    box-sizing: border-box;
 }
 
 header{
@@ -135,7 +138,7 @@ header{
 
     border-radius: 10px;
 padding: 10px 40px;
-width: 1160px;
+width: 100%;
 height: 52px;
 background: #fefefe;
 align-items: center;
@@ -289,7 +292,6 @@ color: rgba(255, 255, 255, 0.5);
 .main-content {
     max-width: 1160px;
     margin: 0 auto;
-    margin-top: 20px;
     display: flex;
     flex-direction: column;
     gap: 100px;
@@ -646,12 +648,20 @@ height: 55px;
     background: #CE9D52;
     color: #FEFEFE;
 }
+.btn--gold2{
+        background: #CE9D52;
+    color: #FEFEFE;
+    text-decoration: none;
+}
 
 .btn--gold:hover {
     background: #b08545;
 }
 
 .btn--white {
+    color: #CE9D52;
+}
+.btn--white:hover {
     color: #CE9D52;
 }
 
@@ -703,6 +713,7 @@ text-align: center;
 .all_card {
     display: flex;
     flex-direction: row;
+    gap: 20px;
     justify-content: space-between;
 }
 .card {
@@ -1026,7 +1037,7 @@ letter-spacing: -0.02em;
 }
 
 .form-input::placeholder {
-    color: rgba(206, 157, 82, 0.5);
+    color: rgba(206, 157, 82, 0.7);
 }
 
 .input-icon {
@@ -1816,4 +1827,120 @@ width: 530px;
 
 .faq-item.active .faq-answer__content {
     animation: fadeIn 0.3s ease forwards;
+}
+
+.checkbox-text a{
+    color: #A47331;
+    text-decoration: underline;
+}
+
+/* плавающие киноки соц сетей */
+/* Плавающие иконки соцсетей */
+.social-floating {
+    position: fixed;
+    bottom: 30px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 1000;
+}
+
+.social-floating__item {
+    position: relative;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    text-decoration: none;
+    font-size: 24px;
+    color: white;
+}
+
+/* VK */
+.social-floating__item--vk {
+    background-color: #0077FF;
+}
+
+.social-floating__item--vk:hover {
+    background-color: #0066dd;
+    transform: scale(1.05);
+    color: white;
+}
+
+.social-floating__item--max {
+    background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+}
+
+
+/* Тултип */
+.social-floating__tooltip {
+    position: absolute;
+    right: 60px;
+    background: #333;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-family: sans-serif;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s ease;
+    pointer-events: none;
+}
+
+.social-floating__item:hover .social-floating__tooltip {
+    opacity: 1;
+    visibility: visible;
+    right: 65px;
+}
+
+/* Мобильная адаптация */
+@media (max-width: 768px) {
+    .social-floating {
+        bottom: 20px;
+        right: 15px;
+        gap: 8px;
+    }
+    
+    .social-floating__item {
+        width: 45px;
+        height: 45px;
+        font-size: 20px;
+    }
+    
+    .social-floating__tooltip {
+        display: none;
+    }
+}
+
+/* Анимация пульсации (опционально) */
+.social-floating__item {
+    animation: none;
+}
+
+.social-floating__item:hover {
+    animation: pulse 0.8s ease-out;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1.05);
+    }
+}
+
+.social-floating img{
+    width: 35px;
+     
 }

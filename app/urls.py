@@ -29,7 +29,6 @@ urlpatterns = [
     path('schedules/', include('schedules.urls')),
     path('orders/', include('orders.urls')),
     path('free-course/', include('free_course.urls')),
-    path('certificates/', include('certificates.urls')),
 ]
 
 if settings.DEBUG:

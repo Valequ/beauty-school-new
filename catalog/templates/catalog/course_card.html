@@ -10,9 +10,25 @@
                     <h2 class="promo-title">
                         {{ course.title }}
                     </h2>
-                    <p class="promo-description">
+                    <span class="promo-description">
                         {{ course.short_description }}
-                    </p>
+                    </span>
+                    <span class="promo-description">
+                        Кол-во часов: {{ course.duration_hours }}
+                    </span>
+                    <span class="promo-description">
+                        Формат: 
+                        {% if course.format == 'mixed' %}
+                            <li>Онлайн</li>
+                             <li>Офлайн</li>
+                        {% else %}
+                        <li>
+                            {{ course.get_format_display }}
+
+                        </li>
+                        {% endif %}
+                    </span>
+
                 </div> 
                 <div class="promo-actions">
                     <a href="#tariffs">
@@ -20,9 +36,7 @@
                             Выбрать тариф
                         </button>
                     </a>
-                    <button class="promo-btn btn--white" data-modal="consultation">
-                        Оставить заявку
-                    </button>
+
                 </div>
             </div>
             <div class="promo-image">
@@ -73,8 +87,8 @@
                         {% for item in block.items %}
                         <div class="program-card_item">
                             <div class="item-header">
-                                <span class="item-number">{{ forloop.counter }}</span>
-                                <strong>{{ item }}</strong>
+                                <span class="item-number">{{ forloop.counter }}.  {{ item }}</span>
+                               
                             </div>
                         </div>
                         {% endfor %}
@@ -156,171 +170,154 @@
     {% include 'main/partials/reviews_block.html' %}
 </div>
 
-                <div id="orderModal" class="modal-overlay">
-                    <div class="modal-container">
-                        
-                        <div class="modal-header">
-                            <div class="modal-header-content">
-                                <div class="modal-title">Оформление заказа</div>
-                                <div class="modal-subtitle">Завершите покупку в несколько простых шагов</div>
-                            </div>
-                            <button class="modal-close" id="closeModal">
-                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                                    <path d="M13 1L1 13M1 1L13 13" stroke="white" stroke-width="2" stroke-linecap="round"/>
-                                </svg>
-                            </button>
+<div id="orderModal" class="modal-overlay">
+    <div class="modal-container">
+        
+        <div class="modal-header">
+            <div class="modal-header-content">
+                <div class="modal-title">Оформление заказа</div>
+                <div class="modal-subtitle">Завершите покупку в несколько простых шагов</div>
+            </div>
+            <button class="modal-close" id="closeModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <input type="hidden" id="selectedScheduleId" value="">
+            <input type="hidden" id="selectedTariffId" value="">
+            
+            <div class="modal-course-info">
+                <div class="course-main-info">
+                    <div class="course-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="course-title">«{{ course.title }}» - <span id="modal-tariff-name"></span></div>
+                </div>
+                
+                <div class="course-details-grid">
+                    <div class="course-detail">
+                        <div class="detail-label">Формат</div>
+                        <div class="detail-value" id="formatValue">Онлайн</div>
+                    </div>
+                    <div class="course-detail">
+                        <div class="detail-label">Длительность</div>
+                        <div class="detail-value" id="modalCourseDuration">{{ course.duration_hours }} часа</div>
+                    </div>
+                    <div class="course-detail">
+                        <div class="detail-label">Уровень</div>
+                        <div class="detail-value" id="modalCourseLevel">{{ course.get_level_display }}</div>
+                    </div>
+                </div>
+                
+                <div class="course-price-section">  
+                    <div class="course-price" id="modalCoursePrice">{{ tariff.price }} ₽</div>
+                </div>
+            </div>
+            
+            <div class="modal-section">
+                <div class="section-title">
+                    <span>Выберите формат обучения</span>
+                </div>
+                <div class="format-selector">
+                    <div class="format-option format-selected" data-format="online">
+                        <i class="fas fa-globe"></i>
+                        <div class="format-info">
+                            <div class="format-name">Онлайн</div>
+                            <div class="format-description">Дистанционно</div>
                         </div>
-                        
-                        
-                        <div class="modal-body">
-
-                            <input type="hidden" id="selectedScheduleId" value="">
-                            <input type="hidden" id="selectedTariffId" value="">
-                            
-                            <div class="modal-course-info">
-                                <div class="course-main-info">
-                                    <div class="course-icon">
-                                        <img src="{% static 'main/img/icon/Symbol.png' %}" alt="">
-                                        
-                                    </div>
-                                    <div class="course-title">«{{ course.title }}» - <span id="modal-tariff-name"></span></div>
-                                </div>
-                                
-                                <div class="course-details-grid">
-                                    <div class="course-detail">
-                                        <div class="detail-label">Формат</div>
-                                        <div class="detail-value" id="formatValue">Онлайн</div>
-                                    </div>
-                                    <div class="course-detail">
-                                        <div class="detail-label">Длительность</div>
-                                        <div class="detail-value" id="modalCourseDuration">{{ course.duration_hours }} часа</div>
-                                    </div>
-                                    <div class="course-detail">
-                                        <div class="detail-label">Уровень</div>
-                                        <div class="detail-value" id="modalCourseLevel">{{ course.get_level_display }}</div>
-                                    </div>
-                                </div>
-                                
-                                <div class="course-price-section">  
-                                    <div class="course-price" id="modalCoursePrice">{{ tariff.price }} ₽</div>
-
-                                </div>
-                                
-                            </div>
-                            
-                            
-                            <div class="modal-section">
-                                <div class="section-title">
-                                    <img src="{% static 'main/img/icon/online-home.png' %}" alt="">
-                                    <span>Выберите формат обучения</span>
-                                </div>
-                                <div class="format-selector">
-                                    <div class="format-option format-selected" data-format="online">
-                                        <img src="{% static 'main/img/icon/online.png' %}" alt="">
-                                        <div class="format-info">
-                                            <div class="format-name">Онлайн</div>
-                                            <div class="format-description">Дистанционно</div>
-                                        </div>
-                                        <div class="format-check">
-                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                                                <path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#CE9D52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                            </svg>
-                                        </div>
-                                    </div>
-                                    <div class="format-option" data-format="offline">
-                                        <img src="{% static 'main/img/icon/home.png' %}" alt="">
-                                        <div class="format-info">
-                                            <div class="format-name">Офлайн</div>
-                                            <div class="format-description">В нашей школе</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            
-                                
-                            <div id="calendarSection" class="modal-section calendar-section">
-                                <div class="section-title">
-                                    <img src="{% static 'main/img/icon/calendar.png' %}" alt="">
-                                    <span>Выберите дату начала</span>
-                                </div>
-                                <div class="info-message" style="padding: 15px; background: #f9f9f9; border-radius: 8px; text-align: center;">
-                                    <p style="margin: 0; color: #666;">После оформления заказа с вами свяжется администратор для выбора удобной даты начала занятий.</p>
-                                </div>
-                                <input type="hidden" id="selectedScheduleId" value="">
-                            </div>
-
-                            <div class="modal-section">
-                                <div class="section-title">
-                                    <img src="{% static 'main/img/icon/payment.png' %}" alt="">
-                                    <span>Способ оплаты</span>
-                                </div>
-                                <div class="payment-options">
-                                    <div class="payment-option payment-selected">
-                                        <div class="payment-icon">
-                                    
-                                            <img src="{% static 'main/img/icon/bank.png' %}" alt="">
-                                        </div>
-                                        <div class="payment-info">
-                                            <div class="payment-name">Банковская карта</div>
-                                            <div class="payment-description">Visa, Mastercard, Мир</div>
-                                        </div>
-                                        <div class="payment-check">
-                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                                                <path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#CE9D52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                            </svg>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="payment-option">
-                                        <div class="payment-icon">
-                                            <img src="{% static 'main/img/icon/sbp.png' %}" alt="">
-                                            
-                                        </div>
-                                        <div class="payment-info">
-                                            <div class="payment-name">СБП (Система быстрых платежей)</div>
-                                            <div class="payment-description">Оплата по QR-коду</div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="payment-option">
-                                        <div class="payment-icon">
-                                            <img src="{% static 'main/img/icon/ras.png' %}" alt="">
-                                        </div>
-                                        <div class="payment-info">
-                                            <div class="payment-name">Рассрочка</div>
-                                            <div class="payment-description">Без процентов на 3 месяца</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="agreement-box">
-                                <label class="checkbox-label">
-                                    <input type="checkbox" 
-                                    value="online" 
-                                    name="format" 
-                                    class="checkbox-input"
-                                    required>
-                                    <span class="checkbox-custom"></span>
-                                    <div class="agreement-text">
-                                        Я согласен с условиями <a href="#" class="agreement-link">договора-оферты</a> и даю согласие на обработку персональных данных
-                                    </div>
-                                </label>
-                                
-                            </div>
-                            
-                            <button class="submit-order-btn btn--gold">
-                                <img src="{% static 'main/img/icon/basket.png' %}" alt="">
-                                <span class="submit-text"></span>
-                            </button>
-                            
-                            <div class="info-notice" id="infoMessage">
-                                <img src="{% static 'main/img/icon/messege.png' %}" alt="">
-                                <span class="info-text">Доступ к курсу будет отправлен на указанный email</span>
-                            </div>
+                        <div class="format-check">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    </div>
+                    <div class="format-option" data-format="offline">
+                        <i class="fas fa-building"></i>
+                        <div class="format-info">
+                            <div class="format-name">Офлайн</div>
+                            <div class="format-description">В нашей школе</div>
                         </div>
                     </div>
                 </div>
+            </div>
+            
+            <div id="calendarSection" class="modal-section calendar-section">
+                <div class="section-title">
+                    <span>Выберите дату начала</span>
+                </div>
+                <div class="info-message" style="padding: 15px; background: #f9f9f9; border-radius: 8px; text-align: center;">
+                    <p style="margin: 0; color: #666;">После оформления заказа с вами свяжется администратор для выбора удобной даты начала занятий.</p>
+                </div>
+                <input type="hidden" id="selectedScheduleId" value="">
+            </div>
+
+            <div class="modal-section">
+                <div class="section-title">
+                    <span>Способ оплаты</span>
+                </div>
+                <div class="payment-options">
+                    <div class="payment-option payment-selected">
+                        <i class="fas fa-credit-card"></i>
+                        <div class="payment-info">
+                            <div class="payment-name">Банковская карта</div>
+                            <div class="payment-description">Visa, Mastercard, Мир</div>
+                        </div>
+                        <div class="payment-check">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="payment-option">
+                        <i class="fas fa-qrcode"></i>
+                        <div class="payment-info">
+                            <div class="payment-name">СБП (Система быстрых платежей)</div>
+                            <div class="payment-description">Оплата по QR-коду</div>
+                        </div>
+                    </div>
+                    
+                    <div class="payment-option">
+                        <i class="fas fa-calendar-check"></i>
+                        <div class="payment-info">
+                            <div class="payment-name">Рассрочка</div>
+                            <div class="payment-description">Без процентов на 3 месяца</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="agreement-box">
+                <label class="checkbox-label">
+                    <input type="checkbox" 
+                        name="offer_accept" 
+                        value="true" 
+                        class="checkbox-input" 
+                        required>
+                    <span class="checkbox-custom"></span>
+                    <div class="agreement-text">
+                        Я согласен с условиями <a href="#" class="agreement-link">договора-оферты</a> и даю <a href="{% url 'policy' %}" class="agreement-link" target="_blank">согласие на обработку персональных данных</a>.
+                    </div>
+                </label>
+            </div>
+            
+            <button class="submit-order-btn btn--gold">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="submit-text"></span>
+            </button>
+            
+            <div class="info-notice" id="infoMessage">
+                <i class="fas fa-envelope"></i>
+                <div class="info-text">
+                    Доступ к курсу будет отправлен на email, указанный в вашем профиле ({{ user.email }}).<br>
+                    <small style="font-size: 12px; color: #666;">
+                        Если нужен другой email, измените его в 
+                        <a href="{% url 'profile' %}" target="_blank" style="color: #CE9D52; text-decoration: underline;">личном кабинете → раздел Профиль</a>
+                        или перейдите в 
+                        <a href="{% url 'profile' %}" target="_blank" style="color: #CE9D52; text-decoration: underline;">Активные курсы</a>.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
     
             </div>
         </div>

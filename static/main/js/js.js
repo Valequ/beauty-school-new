@@ -136,6 +136,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const pendingTariff = urlParams.get('pending_tariff');
         const pendingPrice = urlParams.get('pending_price');
         const pendingId = urlParams.get('pending_id');
+        const agreementCheckbox = document.querySelector('.agreement-checkbox');
         
         if (pendingCourse && pendingTariff && isAuthenticated) {
             fillModalData(pendingCourse, pendingTariff, pendingPrice, pendingId);
@@ -221,13 +222,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (format === 'offline') {
                         calendarSection.style.display = 'flex';
                         if (infoMessage) {
-                            infoMessage.innerHTML = '<span class="info-icon"></span><span class="info-text">Статус заказа можно посмотреть в личном кабинете</span>';
+                            infoMessage.innerHTML = '<span class="info-icon"></span><span class="info-text">Администратор свяжется с вами для назначения даты занятия, также вы сами можете записаться в свободную дату</span>';
                         }
                     } else {
                         calendarSection.style.display = 'none';
-                        if (infoMessage) {
-                            infoMessage.innerHTML = '<span class="info-icon">📨</span><span class="info-text">Доступ к курсу будет отправлен на указанный email</span>';
-                        }
+                        // Для онлайн — НИЧЕГО НЕ МЕНЯЕМ, оставляем HTML с email
                     }
                 }
             });
@@ -256,15 +255,11 @@ document.addEventListener('DOMContentLoaded', function() {
         submitOrderBtn.addEventListener('click', async function(e) {
             e.preventDefault();
             
-            if (agreementCheckbox && !agreementCheckbox.classList.contains('checked')) {
-                alert('Пожалуйста, согласитесь с условиями договора-оферты');
-                return;
-            }
+
             
             const tariffId = document.getElementById('selectedTariffId')?.value;
             const courseId = modal.dataset.courseId;
             
-            console.log('Отправка заказа:', { courseId, tariffId });
             
             if (!courseId || !tariffId) {
                 alert('Ошибка: не выбран курс или тариф');
@@ -285,12 +280,12 @@ document.addEventListener('DOMContentLoaded', function() {
                         course_id: courseId,
                         tariff_id: tariffId,
                         format: document.querySelector('.format-option.format-selected')?.dataset.format || 'online',
-                        payment_method: document.querySelector('.payment-option.payment-selected .payment-name')?.textContent || 'Банковская карта'
+                        payment_method: document.querySelector('.payment-option.payment-selected .payment-name')?.textContent || 'Банковская карта',
+                        offer_accept: document.querySelector('input[name="offer_accept"]').checked
                     })
                 });
                 
                 const result = await response.json();
-                console.log('Ответ сервера:', result);
                 
                 if (result.status === 'success') {
                     closeModal();
@@ -324,160 +319,6 @@ document.addEventListener('DOMContentLoaded', function() {
         return cookieValue;
     }
     
-    function generateCalendar() {
-        const calendarDays = document.querySelector('.calendar-days');
-        if (!calendarDays) return;
-        
-        const today = new Date();
-        let currentMonth = today.getMonth();
-        let currentYear = today.getFullYear();
-        
-        let schedules = [];
-        let selectedDate = null;
-        
-        function loadSchedule() {
-            const courseId = modal?.dataset.courseId;
-            if (!courseId) return;
-            
-            fetch(`/catalog/api/schedule/${courseId}/`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.schedules) {
-                        schedules = data.schedules;
-                        renderCalendar(currentYear, currentMonth);
-                    } else {
-                        console.log('Нет доступных дат');
-                        renderCalendar(currentYear, currentMonth);
-                    }
-                })
-                .catch(error => {
-                    console.error('Ошибка загрузки расписания:', error);
-                    renderCalendar(currentYear, currentMonth);
-                });
-        }
-        
-        function renderCalendar(year, month) {
-            const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
-                            'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-            
-            const monthTitle = document.querySelector('.calendar-month');
-            if (monthTitle) {
-                monthTitle.textContent = `${monthNames[month]} ${year}`;
-            }
-            
-            const firstDay = new Date(year, month, 1);
-            const lastDay = new Date(year, month + 1, 0);
-            
-            const daysInMonth = lastDay.getDate();
-            const firstDayIndex = firstDay.getDay();
-            
-            calendarDays.innerHTML = '';
-            
-            const adjustedFirstDay = firstDayIndex === 0 ? 6 : firstDayIndex - 1;
-            for (let i = 0; i < adjustedFirstDay; i++) {
-                const emptyDay = document.createElement('div');
-                emptyDay.className = 'calendar-day calendar-day-disabled';
-                calendarDays.appendChild(emptyDay);
-            }
-            
-            const todayDate = new Date();
-            todayDate.setHours(0, 0, 0, 0);
-            
-            for (let day = 1; day <= daysInMonth; day++) {
-                const currentDate = new Date(year, month, day);
-                const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-                
-                const availableDate = schedules.find(s => s.date === dateStr);
-                const isAvailable = availableDate && availableDate.available;
-                
-                const dayElement = document.createElement('div');
-                dayElement.className = 'calendar-day';
-                dayElement.textContent = day;
-                dayElement.dataset.date = dateStr;
-                
-                const isPast = currentDate < todayDate;
-                if (isPast) {
-                    dayElement.classList.add('calendar-day-disabled');
-                }
-                
-                if (isAvailable && !isPast) {
-                    dayElement.classList.add('has-dot');
-                    dayElement.title = `${availableDate.start_time || ''} ${availableDate.teacher ? 'Преподаватель: ' + availableDate.teacher : ''} ${availableDate.location ? 'Место: ' + availableDate.location : ''}`;
-                    
-                    dayElement.addEventListener('click', function() {
-                        document.querySelectorAll('.calendar-day-selected').forEach(d => {
-                            d.classList.remove('calendar-day-selected');
-                        });
-                        
-                        this.classList.add('calendar-day-selected');
-                        
-                        const scheduleId = document.getElementById('selectedScheduleId');
-                        if (scheduleId && availableDate.schedule_id) {
-                            scheduleId.value = availableDate.schedule_id;
-                        }
-                        
-                        const infoMessage = document.getElementById('infoMessage');
-                        if (infoMessage && availableDate) {
-                            let message = `Выбрано: ${this.dataset.date}`;
-                            if (availableDate.start_time) message += ` ${availableDate.start_time}`;
-                            if (availableDate.teacher) message += `\nПреподаватель: ${availableDate.teacher}`;
-                            if (availableDate.location) message += `\nМесто: ${availableDate.location}`;
-                            
-                            infoMessage.innerHTML = `<span class="info-icon">✅</span><span class="info-text">${message}</span>`;
-                        }
-                    });
-                } else if (!isPast) {
-                    dayElement.classList.add('calendar-day-disabled');
-                    if (currentDate >= todayDate) {
-                        dayElement.title = 'Нет доступных занятий в этот день';
-                    }
-                }
-                
-                calendarDays.appendChild(dayElement);
-            }
-        }
-        
-        loadSchedule();
-        
-        const prevMonthBtn = document.querySelector('.prev-month');
-        const nextMonthBtn = document.querySelector('.next-month');
-        
-        if (prevMonthBtn && nextMonthBtn) {
-            const newPrevBtn = prevMonthBtn.cloneNode(true);
-            const newNextBtn = nextMonthBtn.cloneNode(true);
-            prevMonthBtn.parentNode.replaceChild(newPrevBtn, prevMonthBtn);
-            nextMonthBtn.parentNode.replaceChild(newNextBtn, nextMonthBtn);
-            
-            newPrevBtn.addEventListener('click', function() {
-                if (currentMonth === 0) {
-                    currentMonth = 11;
-                    currentYear--;
-                } else {
-                    currentMonth--;
-                }
-                renderCalendar(currentYear, currentMonth);
-            });
-            
-            newNextBtn.addEventListener('click', function() {
-                if (currentMonth === 11) {
-                    currentMonth = 0;
-                    currentYear++;
-                } else {
-                    currentMonth++;
-                }
-                renderCalendar(currentYear, currentMonth);
-            });
-        }
-        
-        renderCalendar(currentYear, currentMonth);
-    }
-    
-    generateCalendar();
-    
-    const prevMonthBtn = document.querySelector('.prev-month');
-    const nextMonthBtn = document.querySelector('.next-month');
-    
-
     
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape' && modal && modal.style.display === 'flex') {
@@ -549,7 +390,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
         
-        console.log(`Переключено на таб: ${tabId}`);
     }
     
     navItems.forEach(item => {
@@ -573,59 +413,15 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    document.querySelectorAll('.btn-primary').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const courseTitle = this.closest('.course-card1').querySelector('.course-title1').textContent;
-            alert(`Продолжение курса: ${courseTitle}`);
-        });
-    });
+
     
-    document.querySelectorAll('.btn-outline').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const courseTitle = this.closest('.course-card1').querySelector('.course-title').textContent;
-            const buttonText = this.querySelector('span').textContent;
-            
-            if (buttonText === 'Материалы') {
-                alert(`Открытие материалов курса: ${courseTitle}`);
-            } else if (buttonText === 'Адрес') {
-                alert(`Показать адрес для курса: ${courseTitle}\nАдрес: Москва, ул. Примерная, д. 1`);
-            }
-        });
-    });
-    
-    const savedSection = localStorage.getItem('activeSection') || 'dashboard';
-    const savedCourseTab = localStorage.getItem('activeCourseTab') || 'active';
-    
+    // const savedSection = localStorage.getItem('activeSection') || 'dashboard';
+    // const savedCourseTab = localStorage.getItem('activeCourseTab') || 'active';
+    switchSection('dashboard');
     switchSection(savedSection);
     switchCourseTab(savedCourseTab);
     
-            
-    
-    function simulateDataLoading() {
-        console.log('Загрузка данных...');
-        
-        setTimeout(() => {
-            console.log('Данные загружены');
-        }, 1000);
-    }
-    
-    simulateDataLoading();
-    
-    
-    function updateStats() {
-        console.log('Обновление статистики...');
-    }
-    
-    function updateCourseProgress(courseId, progressPercent) {
-        const progressFill = document.querySelector(`[data-course="${courseId}"] .progress-fill`);
-        const progressPercentElem = document.querySelector(`[data-course="${courseId}"] .progress-percent`);
-        
-        if (progressFill && progressPercentElem) {
-            progressFill.style.width = `${progressPercent}%`;
-            progressPercentElem.textContent = `${progressPercent}%`;
-        }
-    }
-    
+                
 });
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -692,11 +488,6 @@ document.addEventListener('DOMContentLoaded', function() {
     switchBlock('1');
 });
 
-    
-    
-                
-                
-
 document.addEventListener('DOMContentLoaded', function() {
     const avatarInput = document.getElementById('id_avatar');
     const avatarPreview = document.getElementById('avatarPreview');
@@ -705,8 +496,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const deleteAvatarCheckbox = document.getElementById('deleteAvatarCheckbox');
     const defaultAvatarUrl = '/static/main/img/icon/default-avatar.png';
     
-    console.log('Avatar input:', avatarInput);
-    console.log('Delete checkbox:', deleteAvatarCheckbox);
+
     
     if (avatarInput) {
         avatarInput.addEventListener('change', function(e) {
@@ -1077,55 +867,6 @@ document.addEventListener('DOMContentLoaded', function() {
     switchCoursesTab('all');
 });
 
-    
-        
-            
-    
-    
-
-    
-
-document.addEventListener('DOMContentLoaded', function() {
-    const textarea = document.querySelector('.review-form textarea');
-    const counterCurrent = document.querySelector('.counter-current');
-    const counterMax = document.querySelector('.counter-max');
-    
-    if (textarea && counterCurrent && counterMax) {
-        const maxLength = textarea.getAttribute('maxlength') || 1000;
-        
-        textarea.addEventListener('input', function() {
-            const currentLength = this.value.length;
-            counterCurrent.textContent = currentLength;
-            
-            if (currentLength > maxLength * 0.9) {
-                counterCurrent.style.color = '#ff6b6b';
-            } else {
-                counterCurrent.style.color = '';
-            }
-        });
-    }
-});
-
-function submitReview() {
-    const form = document.getElementById('review-form');
-    const formData = new FormData(form);
-    
-    fetch('/reviews/create/', {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
-        }
-    })
-    .then(response => response.text())
-    .then(html => {
-        location.reload();
-    })
-    .catch(error => {
-        console.error('Ошибка:', error);
-        alert('Что-то пошло не так');
-    });
-}
 
 document.addEventListener('DOMContentLoaded', function() {
     const reviewsContainer = document.querySelector('.reviews_content');
@@ -1164,72 +905,5 @@ document.addEventListener('DOMContentLoaded', function() {
             currentIndex++;
             showReviews();
         }
-    });
-});
-
-document.addEventListener('DOMContentLoaded', function() {
-    const tariffLinks = document.querySelectorAll('a[href="#tariffs"]');
-    
-    tariffLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            
-            const target = document.getElementById('tariffs');
-            if (target) {
-                const headerHeight = 52;
-                const offset = headerHeight + 20;
-                const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - offset;
-                
-                window.scrollTo({
-                    top: targetPosition,
-                    behavior: 'smooth'
-                });
-            }
-        });
-    });
-});
-
-function goToReviews() {
-    const reviewsNavBtn = document.querySelector('.nav-item[data-section="reviews"]');
-    if (reviewsNavBtn) {
-        reviewsNavBtn.click();
-    }
-    
-    setTimeout(() => {
-        const reviewsSection = document.getElementById('reviews-section');
-        if (reviewsSection) {
-            const headerHeight = 52;
-            const offset = headerHeight + 20;
-            const targetPosition = reviewsSection.getBoundingClientRect().top + window.pageYOffset - offset;
-            
-            window.scrollTo({
-                top: targetPosition,
-                behavior: 'smooth'
-            });
-        }
-    }, 100);
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-    const tariffLinks = document.querySelectorAll('a[href^="#course-"]');
-    
-    tariffLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            
-            const href = this.getAttribute('href');
-            const target = document.querySelector(href);
-            
-            if (target) {
-                const headerHeight = 52;
-                const offset = headerHeight + 20;
-                const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - offset;
-                
-                window.scrollTo({
-                    top: targetPosition,
-                    behavior: 'smooth'
-                });
-            }
-        });
     });
 });

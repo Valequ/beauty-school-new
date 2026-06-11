@@ -35,25 +35,14 @@
     </div>
 
     <div class="dashboard-container">
-        <h2 class="section-title">Статистика продаж</h2>
-        <p class="section-subtitle">Аналитика по заказам, пользователям и активности</p>
+        <div>
+
+            <h2 class="section-title">Статистика продаж</h2>
+            <p class="section-subtitle">Аналитика по заказам, пользователям и активности</p>
+        </div>
 
         
         <div class="admin-stats">
-            <div class="admin-stat-card">
-                <div class="admin-stat-card__label">Заказы сегодня</div>
-                <div class="admin-stat-card__value">{{ today_stats.n|default:0 }}</div>
-                <div class="admin-stat-card__sub">
-                    на сумму <strong>{{ today_stats.total|default:0|floatformat:0 }} ₽</strong>
-                </div>
-            </div>
-            <div class="admin-stat-card">
-                <div class="admin-stat-card__label">За 7 дней</div>
-                <div class="admin-stat-card__value">{{ week_stats.n|default:0 }}</div>
-                <div class="admin-stat-card__sub">
-                    <strong>{{ week_stats.total|default:0|floatformat:0 }} ₽</strong>
-                </div>
-            </div>
             <div class="admin-stat-card">
                 <div class="admin-stat-card__label">За 30 дней</div>
                 <div class="admin-stat-card__value">{{ month_stats.n|default:0 }}</div>
@@ -75,9 +64,6 @@
             <div class="admin-stat-card admin-stat-card--alt">
                 <div class="admin-stat-card__label">Пользователи</div>
                 <div class="admin-stat-card__value">{{ users_total }}</div>
-                <div class="admin-stat-card__sub">
-                    +{{ users_new_week }} за неделю · +{{ users_new_month }} за 30 дней
-                </div>
             </div>
             <div class="admin-stat-card admin-stat-card--alt">
                 <div class="admin-stat-card__label">Преподавателей</div>
@@ -101,21 +87,7 @@
                     · отзывов на модерацию: {{ pending_reviews }}
                 </div>
             </div>
-        </div>
-
-        
-        <div class="admin-charts">
-            <div class="admin-chart">
-                <h3 class="admin-chart__title">Количество заказов по дням (30 дн.)</h3>
-                <canvas id="ordersChart" height="120"></canvas>
-            </div>
-            <div class="admin-chart">
-                <h3 class="admin-chart__title">Выручка по дням, ₽</h3>
-                <canvas id="revenueChart" height="120"></canvas>
-            </div>
-        </div>
-
-        
+        </div>        
         <div class="admin-two-col">
             <div class="admin-panel">
                 <h3 class="admin-panel__title">Топ-5 курсов по продажам</h3>
@@ -179,75 +151,12 @@
                 <a href="{% url 'export_users_csv' %}" class="btn2 btn-outline">
                     <i class="fas fa-download"></i> Пользователи
                 </a>
-                <a href="{% url 'export_reviews_csv' %}" class="btn2 btn-outline">
-                    <i class="fas fa-download"></i> Отзывы
-                </a>
                 <a href="{% url 'export_callbacks_csv' %}" class="btn2 btn-outline">
                     <i class="fas fa-download"></i> Запросы звонка
-                </a>
-                <a href="{% url 'export_consultations_csv' %}" class="btn2 btn-outline">
-                    <i class="fas fa-download"></i> Консультации
                 </a>
             </div>
         </div>
     </div>
 </div>
-
-{{ chart_labels|json_script:"chart-labels-data" }}
-{{ chart_orders|json_script:"chart-orders-data" }}
-{{ chart_revenue|json_script:"chart-revenue-data" }}
-
-<script>
-    // Ждём загрузки Chart.js (он подключён с defer в base.html).
-    document.addEventListener('DOMContentLoaded', function () {
-        if (typeof Chart === 'undefined') {
-            console.warn('Chart.js не загружен — графики не будут отрисованы');
-            return;
-        }
-
-        const labels = JSON.parse(document.getElementById('chart-labels-data').textContent);
-        const orders = JSON.parse(document.getElementById('chart-orders-data').textContent);
-        const revenue = JSON.parse(document.getElementById('chart-revenue-data').textContent);
-
-        const goldColor = '#CE9D52';
-        const goldFill = 'rgba(206, 157, 82, 0.15)';
-
-        new Chart(document.getElementById('ordersChart'), {
-            type: 'line',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Заказы',
-                    data: orders,
-                    borderColor: goldColor,
-                    backgroundColor: goldFill,
-                    fill: true,
-                    tension: 0.3,
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
-            }
-        });
-
-        new Chart(document.getElementById('revenueChart'), {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Выручка',
-                    data: revenue,
-                    backgroundColor: goldColor,
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true } }
-            }
-        });
-    });
-</script>
 {% endblock content %}
+

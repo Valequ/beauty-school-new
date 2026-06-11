@@ -1,0 +1,122 @@
+{% load static %}
+
+{% block content %}
+        <div class="consultation-container" id="consultation">
+            <form class="consultation-form" 
+                id="consultationForm" 
+                action="{% url 'consultation_request' %}" 
+                method="post">
+                {% csrf_token %}
+                
+                <div class="form-header">
+                    <h2 class="form-title">
+                        Не знаете, какое направление выбрать? Записывайтесь на бесплатную консультацию
+                    </h2>
+                    <p class="form-subtitle">
+                        Оставьте свои контакты, и мы свяжемся <br> с вами удобным для вас способом
+                    </p>
+                </div>
+                <div class="form-fields">
+                    <div class="form-group22">
+                        <div class="input-wrapper">
+                            <input type="text" 
+                                id="fullName" 
+                                name="fullName" 
+                                class="form-input"
+                                placeholder="Ваше имя и фамилия"
+                                value="{{ user_full_name|default:'' }}"
+                                {% if user_full_name %}readonly{% endif %}
+                                required>
+                            <div class="input-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group2">
+                        <div class="input-wrapper">
+                            <input type="tel" 
+                                id="phone" 
+                                name="phone" 
+                                class="form-input"
+                                placeholder="Номер телефона"
+                                value="{{ user_phone|default:'' }}"
+                                {% if user_phone %}readonly{% endif %}
+                                required>
+                            <div class="input-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="contact-methods">
+                    <h3 class="contact-methods-title">Как с вами связаться?</h3>
+                    
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" 
+                                name="contactMethod" 
+                                value="call" 
+                                class="radio-input"
+                                checked>
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Позвоните мне по телефону</span>
+                        </label>
+
+                        <label class="radio-label">
+                            <input type="radio"
+                                name="contactMethod"
+                                value="vk"
+                                class="radio-input">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Напишите мне ВКонтакте</span>
+                        </label>
+
+                        <label class="radio-label">
+                            <input type="radio"
+                                name="contactMethod"
+                                value="max"
+                                class="radio-input">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Напишите мне в MAX</span>
+                        </label>
+
+                        <label class="radio-label">
+                            <input type="radio"
+                                name="contactMethod"
+                                value="email"
+                                class="radio-input">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Свяжитесь по Email</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="consent-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" 
+                            id="consent" 
+                            name="consent" 
+                            class="checkbox-input"
+                            value="on"
+                            >
+                        <span class="checkbox-custom"></span>
+                        <span class="checkbox-text">
+                            Я подтверждаю ознакомление с <a href="{% url 'policy' %}">Политикой</a> и даю <br> <a href="{% url 'consent' %}">cогласие на обработку персональных данных</a> 
+                        </span>
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn_consultation btn--gold">
+                    Отправить данные
+                </button>
+            </form>
+            
+            <div class="consultation-visual">
+                <img src="{% static 'main/img/decor/Ксения_диплом.svg' %}" 
+                    alt="Консультация специалиста" 
+                    class="visual-main-image">
+            </div>
+        </div>
+
+{% endblock content %}

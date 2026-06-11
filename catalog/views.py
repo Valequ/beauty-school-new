@@ -9,9 +9,10 @@ from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.template.loader import render_to_string
+from django.urls import reverse
 
 from catalog.models import Course, CourseCategory, GlobalFAQ, Tariff
-from orders.models import Order, UserCourse, UserLesson
+from orders.models import Order, UserCourse
 from reviews.models import Review
 
 logger = logging.getLogger(__name__)
@@ -39,7 +40,13 @@ def masters_catalog_view(request):
         courses = courses.filter(category__slug=category_slug)
 
     if formats:
-        courses = courses.filter(format__in=formats)
+        # Если выбран "онлайн" или "офлайн", добавляем "смешанный"
+        if 'online' in formats or 'offline' in formats:
+            # Всегда добавляем mixed, если выбран хотя бы один из форматов
+            formats_to_filter = list(set(formats) | {'mixed'})
+        else:
+            formats_to_filter = formats
+        courses = courses.filter(format__in=formats_to_filter)
 
     if levels:
         courses = courses.filter(level__in=levels)
@@ -143,18 +150,15 @@ def course_detail_view(request, slug):
     })
 
 
+
 @login_required
 def create_order(request):
-    """
-    Создаёт заказ и доступ к курсу. Принимает JSON-payload от страницы курса.
-
-    Пока не подключён реальный платёжный шлюз — статус сразу `paid`,
-    как и в исходной версии. После создания заказа клиенту уходит письмо
-    с ссылкой на GetCourse (если курс онлайн/смешанный и ссылка задана).
-    """
     if request.method != 'POST':
         return JsonResponse(
-            {'status': 'error', 'message': 'Метод не поддерживается'},
+            {
+                'status': 'error',
+                'message': 'Метод не поддерживается'
+            },
             status=405,
         )
 
@@ -162,13 +166,28 @@ def create_order(request):
         data = json.loads(request.body or b'{}')
     except json.JSONDecodeError:
         return JsonResponse(
-            {'status': 'error', 'message': 'Невалидный JSON'}, status=400,
+            {
+                'status': 'error',
+                'message': 'Невалидный JSON'
+            },
+            status=400,
         )
 
     course_id = data.get('course_id')
     tariff_id = data.get('tariff_id')
     format_type = data.get('format', 'online')
     payment_method = data.get('payment_method', 'card')
+    offer_accept = data.get('offer_accept', False)
+
+    # Проверка согласия с офертой
+    if not offer_accept:
+        return JsonResponse(
+            {
+                'status': 'error',
+                'message': 'Необходимо согласиться с условиями договора-оферты'
+            },
+            status=400,
+        )
 
     course = get_object_or_404(Course, id=course_id)
     tariff = get_object_or_404(Tariff, id=tariff_id)
@@ -177,8 +196,7 @@ def create_order(request):
         return JsonResponse(
             {
                 'status': 'error',
-                'message': 'Вы уже записаны на этот курс. '
-                           'Откройте его в личном кабинете.',
+                'message': 'Вы уже записаны на этот курс. Откройте его в личном кабинете.'
             },
             status=400,
         )
@@ -192,6 +210,7 @@ def create_order(request):
             format_type=format_type,
             payment_method=payment_method,
             status='paid',
+            offer_accept=offer_accept
         )
 
         user_course, created = UserCourse.objects.get_or_create(
@@ -200,33 +219,30 @@ def create_order(request):
             defaults={
                 'tariff': tariff,
                 'order': order,
-                'total_lessons': course.lessons.count(),
-            },
+                'total_classes': course.total_classes,
+            }
         )
 
-        if created:
-            UserLesson.objects.bulk_create([
-                UserLesson(
-                    user=request.user,
-                    lesson=lesson,
-                    user_course=user_course,
-                )
-                for lesson in course.lessons.all()
-            ])
     except Exception as exc:
         logger.exception('Ошибка при создании заказа')
         return JsonResponse(
-            {'status': 'error', 'message': str(exc)}, status=400,
+            {
+                'status': 'error',
+                'message': str(exc)
+            },
+            status=400,
         )
 
     _send_order_confirmation(order)
 
-    return JsonResponse({
-        'status': 'success',
-        'order_id': order.id,
-        'redirect_url': '/users/profile/#dashboard-section',
-        'message': 'Курс успешно добавлен!',
-    })
+    return JsonResponse(
+        {
+            'status': 'success',
+            'order_id': order.id,
+            'redirect_url': reverse('order_success', args=[order.id]),
+            'message': 'Курс успешно добавлен!'
+        }
+    )
 
 
 def _send_order_confirmation(order):
@@ -236,3 +252,18 @@ def _send_order_confirmation(order):
     """
     from main import emails
     emails.send(emails.client_order_confirmation(order))
+
+@login_required
+def order_success(request, order_id):
+    """Страница успешного оформления заказа"""
+    order = get_object_or_404(Order, id=order_id, user=request.user)
+    
+    context = {
+        'order_number': order.order_number,
+        'course_title': order.course.title,
+        'tariff_name': order.tariff.name,
+        'format_type': order.get_format_type_display(),
+        'amount': order.amount,
+        'order_id': order.id,
+    }
+    return render(request, 'catalog/order_success.html', context)

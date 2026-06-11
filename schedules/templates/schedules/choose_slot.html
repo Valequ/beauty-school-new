@@ -1,27 +1,54 @@
 {% extends 'main/base.html' %}
 {% block content %}
 <div class="container">
-    <h1>Выберите дату и время</h1>
-    <p>Курс: <strong>{{ user_course.course.title }}</strong></p>
-
-    {% if has_slots %}
-        {% for date_str, slots in slots_by_date.items %}
-            <h3>{{ date_str }}</h3>
-            <div class="slots-list">
-                {% for slot in slots %}
-                <div class="slot-item">
-                    <div>{{ slot.start_time|time:"H:i" }} – {{ slot.end_time|time:"H:i" }}</div>
-                    <div>{{ slot.location }}</div>
-                    <div>{{ slot.teacher }}</div>
-                    <div>Свободно: {{ slot.free_places }} из {{ slot.max_students }}</div>
-                    <a href="{% url 'schedules:book_slot' slot.id %}" class="btn-book">Записаться</a>
-                </div>
+    <article class="legal-article">
+        <div class="choose_slot">
+            <h1 class="legal-article__title">
+                <i class="fas fa-calendar-alt"></i>
+                Выберите дату и время
+            </h1>
+            
+            <p class="course-info-text">
+                <i class="fas fa-graduation-cap"></i>
+                Курс: <strong>{{ user_course.course.title }}</strong>
+            </p>
+        
+            {% if has_slots %}
+                {% for date_str, slots in slots_by_date.items %}
+                    <h3 class="slot-date-title">
+                        <i class="fas fa-calendar-day"></i>
+                        {{ date_str }}
+                    </h3>
+                    
+                    <div class="slots-list">
+                        {% for slot in slots %}
+                        <div class="slot-item">
+                            <div class="slot-details">
+                                <span class="slot-detail"><i class="fas fa-clock"></i> {{ slot.start_time|time:"H:i" }} – {{ slot.end_time|time:"H:i" }}</span>
+                                <span class="slot-detail"><i class="fas fa-map-marker-alt"></i> {{ slot.location }}</span>
+                                <span class="slot-detail"><i class="fas fa-chalkboard-user"></i> {{ slot.teacher }}</span>
+                                <span class="slot-detail"><i class="fas fa-users"></i> Свободно: {{ slot.free_places }} из {{ slot.max_students }}</span>
+                            </div>
+                            <a href="{% url 'schedules:book_slot' slot.id %}" class="admin-action-btn admin-action-btn--ghost">
+                                <i class="fas fa-check-circle"></i> Записаться
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
                 {% endfor %}
+            {% else %}
+                <div class="empty-slots">
+                    <i class="fas fa-calendar-times"></i>
+                    <p>Нет доступных слотов. Пожалуйста, свяжитесь с администратором.</p>
+                </div>
+            {% endif %}
+            
+            <div class="back-link">
+                <a href="{% url 'profile' %}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Вернуться в профиль
+                </a>
             </div>
-        {% endfor %}
-    {% else %}
-        <p>Нет доступных слотов. Пожалуйста, свяжитесь с администратором.</p>
-    {% endif %}
-    <a href="{% url 'profile' %}">Вернуться в профиль</a>
+        </div>
+    </article>
 </div>
 {% endblock %}

@@ -15,7 +15,6 @@ from functools import wraps
 
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Sum
-from django.db.models.functions import TruncDate
 from django.http import Http404, StreamingHttpResponse
 from django.shortcuts import render
 from django.utils import timezone
@@ -59,12 +58,6 @@ def admin_dashboard(request):
 
     paid = Order.objects.filter(status='paid')
 
-    today_stats = paid.filter(created_at__date=today).aggregate(
-        n=Count('id'), total=Sum('amount'),
-    )
-    week_stats = paid.filter(created_at__date__gte=start_of_week).aggregate(
-        n=Count('id'), total=Sum('amount'),
-    )
     month_stats = paid.filter(created_at__date__gte=start_of_month).aggregate(
         n=Count('id'), total=Sum('amount'),
     )
@@ -95,29 +88,11 @@ def admin_dashboard(request):
     pending_callbacks = CallbackRequest.objects.filter(is_processed=False).count()
     pending_reviews = Review.objects.filter(is_approved=False).count()
 
-    orders_by_day_qs = (
-        paid.filter(created_at__date__gte=start_of_month)
-        .annotate(day=TruncDate('created_at'))
-        .values('day')
-        .annotate(n=Count('id'), total=Sum('amount'))
-        .order_by('day')
-    )
-    by_day = {row['day']: row for row in orders_by_day_qs}
-
-    chart_labels = []
-    chart_orders = []
-    chart_revenue = []
-    for i in range(30):
-        day = start_of_month + timedelta(days=i)
-        chart_labels.append(day.strftime('%d.%m'))
-        row = by_day.get(day)
-        chart_orders.append(row['n'] if row else 0)
-        chart_revenue.append(int(row['total']) if row and row['total'] is not None else 0)
-
+    
     return render(request, 'users/admin_dashboard.html', {
         'user': request.user,
-        'today_stats': today_stats,
-        'week_stats': week_stats,
+        # 'today_stats': today_stats,
+        # 'week_stats': week_stats,
         'month_stats': month_stats,
         'total_stats': total_stats,
         'users_total': users_total,
@@ -131,37 +106,28 @@ def admin_dashboard(request):
         'pending_consultations': pending_consultations,
         'pending_callbacks': pending_callbacks,
         'pending_reviews': pending_reviews,
-        'chart_labels': chart_labels,
-        'chart_orders': chart_orders,
-        'chart_revenue': chart_revenue,
+
     })
 
 
-class _Echo:
-    """Фейковый «файл» для csv.writer, чтобы стримить строки без буфера в RAM."""
-
-    def write(self, value):
-        return value
-
+from django.http import HttpResponse
 
 def _csv_response(filename, header, rows):
-    """
-    Общая обёртка для CSV-экспортов.
-
-    UTF-8 BOM даёт нормальное открытие в Excel на Windows без танцев
-    с кодировками. `csv.writer` — строго из stdlib, без зависимостей.
-    """
-    pseudo_buffer = _Echo()
-    writer = csv.writer(pseudo_buffer, delimiter=';')
-
-    def stream():
-        yield '\ufeff'
-        yield writer.writerow(header)
-        for row in rows:
-            yield writer.writerow(row)
-
-    response = StreamingHttpResponse(stream(), content_type='text/csv; charset=utf-8')
+    response = HttpResponse(content_type='text/csv; charset=utf-8')
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
+
+    writer = csv.writer(response, delimiter=';')
+
+    # UTF-8 BOM (чтобы Excel нормально открыл)
+    response.write('\ufeff')
+
+    # заголовки
+    writer.writerow(header)
+
+    # строки
+    for row in rows:
+        writer.writerow(row)
+
     return response
 
 
@@ -222,31 +188,6 @@ def export_users_csv(request):
 
 
 @admin_required
-def export_reviews_csv(request):
-    header = [
-        'ID', 'Дата', 'Пользователь', 'Email', 'Курс', 'Оценка',
-        'Одобрен', 'Текст',
-    ]
-
-    def rows():
-        qs = Review.objects.select_related('user', 'course').order_by('-created_at')
-        for r in qs.iterator():
-            yield [
-                r.id,
-                r.created_at.strftime('%Y-%m-%d %H:%M'),
-                r.user.full_name or r.user.username,
-                r.user.email,
-                r.course.title,
-                r.rating,
-                'да' if r.is_approved else 'нет',
-                r.text.replace('\n', ' ').replace('\r', ' '),
-            ]
-
-    today = timezone.now().strftime('%Y-%m-%d')
-    return _csv_response(f'reviews-{today}.csv', header, rows())
-
-
-@admin_required
 def export_callbacks_csv(request):
     header = [
         'ID', 'Дата', 'Пользователь', 'Email', 'Телефон',
@@ -269,23 +210,3 @@ def export_callbacks_csv(request):
     today = timezone.now().strftime('%Y-%m-%d')
     return _csv_response(f'callbacks-{today}.csv', header, rows())
 
-
-@admin_required
-def export_consultations_csv(request):
-    header = [
-        'ID', 'Дата', 'ФИО', 'Телефон', 'Способ связи', 'Обработана',
-    ]
-
-    def rows():
-        for c in ConsultationRequest.objects.order_by('-created_at').iterator():
-            yield [
-                c.id,
-                c.created_at.strftime('%Y-%m-%d %H:%M'),
-                c.full_name,
-                c.phone,
-                c.get_contact_method_display(),
-                'да' if c.is_processed else 'нет',
-            ]
-
-    today = timezone.now().strftime('%Y-%m-%d')
-    return _csv_response(f'consultations-{today}.csv', header, rows())

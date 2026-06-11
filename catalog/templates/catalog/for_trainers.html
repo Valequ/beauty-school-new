@@ -189,114 +189,10 @@
         </section>
     </section>
     {% endfor %}    
-    {% include 'main/partials/reviews_block.html' %}    
-        <div class="consultation-container" id="consultation">
-            <form class="consultation-form" 
-                id="consultationForm" 
-                action="{% url 'consultation_request' %}" 
-                method="post">
-                {% csrf_token %}
-                
-                <div class="form-header">
-                    <h2 class="form-title">
-                        Не знаете, какое направление выбрать? Записывайтесь на бесплатную консультацию
-                    </h2>
-                    <p class="form-subtitle">
-                        Оставьте свои контакты, и мы свяжемся <br> с вами удобным для вас способом
-                    </p>
-                </div>
-                <div class="form-fields">
-                    <div class="form-group">
-                        <div class="input-wrapper">
-                            <input type="text" 
-                                id="fullName" 
-                                name="fullName" 
-                                class="form-input"
-                                placeholder="Ваше имя и фамилия"
-                                value="{{ user_full_name|default:'' }}"
-                                {% if user_full_name %}readonly{% endif %}
-                                required>
-                            <div class="input-icon">
-                                <i class="fas fa-user"></i>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-group2">
-                        <div class="input-wrapper">
-                            <input type="tel" 
-                                id="phone" 
-                                name="phone" 
-                                class="form-input"
-                                placeholder="Номер телефона"
-                                value="{{ user_phone|default:'' }}"
-                                {% if user_phone %}readonly{% endif %}
-                                required>
-                            <div class="input-icon">
-                                <i class="fas fa-phone"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="contact-methods">
-                    <h3 class="contact-methods-title">Как с вами связаться?</h3>
-                    
-                    <div class="radio-group">
-                        <label class="radio-label">
-                            <input type="radio" 
-                                name="contactMethod" 
-                                value="call" 
-                                class="radio-input"
-                                checked>
-                            <span class="radio-custom"></span>
-                            <span class="radio-text">Позвоните мне по телефону</span>
-                        </label>
+    {% include 'main/partials/reviews_block.html' %}
+        {% include 'main/partials/consultation.html' %}
 
-                        <label class="radio-label">
-                            <input type="radio" 
-                                name="contactMethod" 
-                                value="telegram" 
-                                class="radio-input">
-                            <span class="radio-custom"></span>
-                            <span class="radio-text">Напишите мне в Telegram</span>
-                        </label>
 
-                        <label class="radio-label">
-                            <input type="radio" 
-                                name="contactMethod" 
-                                value="email" 
-                                class="radio-input">
-                            <span class="radio-custom"></span>
-                            <span class="radio-text">Свяжитесь по Email</span>
-                        </label>
-                    </div>
-                </div>
-                
-                <div class="consent-group">
-                    <label class="checkbox-label">
-                        <input type="checkbox" 
-                            id="consent" 
-                            name="consent" 
-                            class="checkbox-input"
-                            required>
-                        <span class="checkbox-custom"></span>
-                        <span class="checkbox-text">
-                            Я подтверждаю ознакомление с Политикой и даю <br> согласие на обработку персональных данных
-                        </span>
-                    </label>
-                </div>
-                
-                <button type="submit" class="btn_consultation btn--gold">
-                    Отправить данные
-                </button>
-            </form>
-            
-            <div class="consultation-visual">
-                <img src="{% static 'main/img/decor/Ксения_диплом.svg' %}" 
-                    alt="Консультация специалиста" 
-                    class="visual-main-image">
-            </div>
-        </div>
         <section class="frequent-questions">
             <div class="questions-content">
                 <h2>Ответы на часто задаваемые вопросы</h2>
@@ -325,145 +221,148 @@
                         {% endfor %}
                     </div>
                 </div>
-                {% else %}
-                <div class="no-faq-message">
-                    <p>Часто задаваемые вопросы готовятся. Если у вас есть вопросы, свяжитесь с нами.</p>
-                    
-                    <p style="color: red; font-size: 14px;">
-                        Проверьте: FAQ не найдены в базе данных. 
-                        Добавьте вопросы в админке в разделе "Глобальные FAQ"
-                    </p>
-                </div>
+
                 {% endif %}
             </div>
         </section>
 </div>
 
-                <div id="orderModal" class="modal-overlay">
-                    <div class="modal-container">
-                        
-                        <div class="modal-header">
-                            <div class="modal-header-content">
-                                <div class="modal-title">Оформление заказа</div>
-                                <div class="modal-subtitle">Завершите покупку в несколько простых шагов</div>
-                            </div>
-                            <button class="modal-close" id="closeModal">
-                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                                    <path d="M13 1L1 13M1 1L13 13" stroke="white" stroke-width="2" stroke-linecap="round"/>
-                                </svg>
-                            </button>
+<div id="orderModal" class="modal-overlay">
+    <div class="modal-container">
+        
+        <div class="modal-header">
+            <div class="modal-header-content">
+                <div class="modal-title">Оформление заказа</div>
+                <div class="modal-subtitle">Завершите покупку в несколько простых шагов</div>
+            </div>
+            <button class="modal-close" id="closeModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <input type="hidden" id="selectedScheduleId" value="">
+            <input type="hidden" id="selectedTariffId" value="">
+            
+            <div class="modal-course-info">
+                <div class="course-main-info">
+                    <div class="course-icon">
+                        <i class="fas fa-chalkboard-user"></i>
+                    </div>
+                    <div class="course-title">«{{ course.title }}» - <span id="modal-tariff-name"></span></div>
+                </div>
+                
+                <div class="course-details-grid">
+                    <div class="course-detail">
+                        <div class="detail-label">Формат</div>
+                        <div class="detail-value" id="formatValue">Онлайн</div>
+                    </div>
+                    <div class="course-detail">
+                        <div class="detail-label">Длительность</div>
+                        <div class="detail-value" id="modalCourseDuration">{{ course.duration_hours }} часа</div>
+                    </div>
+                    <div class="course-detail">
+                        <div class="detail-label">Уровень</div>
+                        <div class="detail-value" id="modalCourseLevel">{{ course.get_level_display }}</div>
+                    </div>
+                </div>
+                
+                <div class="course-price-section">  
+                    <div class="course-price" id="modalCoursePrice">{{ tariff.price }} ₽</div>
+                </div>
+            </div>
+            
+            <div class="modal-section">
+                <div class="section-title">
+                    <span>Выберите формат обучения</span>
+                </div>
+                <div class="format-selector">
+                    <div class="format-option format-selected" data-format="online">
+                        <i class="fas fa-globe"></i>
+                        <div class="format-info">
+                            <div class="format-name">Онлайн</div>
+                            <div class="format-description">Дистанционно</div>
                         </div>
-                        
-                        
-                        <div class="modal-body">
-                            <input type="hidden" id="selectedTariffId" value="">
-                            
-                            <div class="modal-course-info">
-                                <div class="course-main-info">
-                                    <div class="course-icon">
-                                        <img src="{% static 'main/img/icon/Symbol.png' %}" alt="">
-                                        
-                                    </div>
-                                    <div class="course-title">«{{ course.title }}» - <span id="modal-tariff-name"></span></div>
-                                </div>
-                                
-                                <div class="course-details-grid">
-                                    <div class="course-detail">
-                                        <div class="detail-label">Формат</div>
-                                        <div class="detail-value" id="formatValue">Онлайн</div>
-                                    </div>
-                                    <div class="course-detail">
-                                        <div class="detail-label">Длительность</div>
-                                        <div class="detail-value" id="modalCourseDuration">{{ course.duration_hours }} часа</div>
-                                    </div>
-                                    <div class="course-detail">
-                                        <div class="detail-label">Уровень</div>
-                                        <div class="detail-value" id="modalCourseLevel">{{ course.get_level_display }}</div>
-                                    </div>
-                                </div>
-                                
-                                <div class="course-price-section">  
-                                    <div class="course-price" id="modalCoursePrice">{{ tariff.price }} ₽</div>
-
-                                </div>
-                                
-                            </div>
-                            
-                            
-                            
-                            
-                            
-
-                            
-                            <div class="modal-section">
-                                <div class="section-title">
-                                    <img src="{% static 'main/img/icon/payment.png' %}" alt="">
-                                    <span>Способ оплаты</span>
-                                </div>
-                                <div class="payment-options">
-                                    <div class="payment-option payment-selected">
-                                        <div class="payment-icon">
-                                    
-                                            <img src="{% static 'main/img/icon/bank.png' %}" alt="">
-                                        </div>
-                                        <div class="payment-info">
-                                            <div class="payment-name">Банковская карта</div>
-                                            <div class="payment-description">Visa, Mastercard, Мир</div>
-                                        </div>
-                                        <div class="payment-check">
-                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                                                <path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#CE9D52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                            </svg>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="payment-option">
-                                        <div class="payment-icon">
-                                            <img src="{% static 'main/img/icon/sbp.png' %}" alt="">
-                                            
-                                        </div>
-                                        <div class="payment-info">
-                                            <div class="payment-name">СБП (Система быстрых платежей)</div>
-                                            <div class="payment-description">Оплата по QR-коду</div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="payment-option">
-                                        <div class="payment-icon">
-                                            <img src="{% static 'main/img/icon/ras.png' %}" alt="">
-                                        </div>
-                                        <div class="payment-info">
-                                            <div class="payment-name">Рассрочка</div>
-                                            <div class="payment-description">Без процентов на 3 месяца</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="agreement-box">
-                                <label class="checkbox-label">
-                                    <input type="checkbox" 
-                                    value="online" 
-                                    name="format" 
-                                    class="checkbox-input"
-                                    required>
-                                    <span class="checkbox-custom"></span>
-                                    <div class="agreement-text">
-                                        Я согласен с условиями <a href="#" class="agreement-link">договора-оферты</a> и даю согласие на обработку персональных данных
-                                    </div>
-                                </label>
-                                
-                            </div>
-                            
-                            <button class="submit-order-btn btn--gold">
-                                <img src="{% static 'main/img/icon/basket.png' %}" alt="">
-                                <span class="submit-text"></span>
-                            </button>
-                            
-                            <div class="info-notice" id="infoMessage">
-                                <img src="{% static 'main/img/icon/messege.png' %}" alt="">
-                                <span class="info-text">Доступ к курсу будет отправлен на указанный email</span>
-                            </div>
+                        <div class="format-check">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    </div>
+                    <div class="format-option" data-format="offline">
+                        <i class="fas fa-building"></i>
+                        <div class="format-info">
+                            <div class="format-name">Офлайн</div>
+                            <div class="format-description">В нашей школе</div>
                         </div>
                     </div>
                 </div>
+            </div>
+            
+            <div id="calendarSection" class="modal-section calendar-section">
+                <div class="section-title">
+                    <span>Выберите дату начала</span>
+                </div>
+                <div class="info-message" style="padding: 15px; background: #f9f9f9; border-radius: 8px; text-align: center;">
+                    <p style="margin: 0; color: #666;">После оформления заказа с вами свяжется администратор для выбора удобной даты начала занятий.</p>
+                </div>
+                <input type="hidden" id="selectedScheduleId" value="">
+            </div>
+
+            <div class="modal-section">
+                <div class="section-title">
+                    <span>Способ оплаты</span>
+                </div>
+                <div class="payment-options">
+                    <div class="payment-option payment-selected">
+                        <i class="fas fa-credit-card"></i>
+                        <div class="payment-info">
+                            <div class="payment-name">Банковская карта</div>
+                            <div class="payment-description">Visa, Mastercard, Мир</div>
+                        </div>
+                        <div class="payment-check">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="payment-option">
+                        <i class="fas fa-qrcode"></i>
+                        <div class="payment-info">
+                            <div class="payment-name">СБП (Система быстрых платежей)</div>
+                            <div class="payment-description">Оплата по QR-коду</div>
+                        </div>
+                    </div>
+                    
+                    <div class="payment-option">
+                        <i class="fas fa-calendar-check"></i>
+                        <div class="payment-info">
+                            <div class="payment-name">Рассрочка</div>
+                            <div class="payment-description">Без процентов на 3 месяца</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="agreement-box">
+                <label class="checkbox-label">
+                    <input type="checkbox" value="online" name="format" class="checkbox-input" required>
+                    <span class="checkbox-custom"></span>
+                    <div class="agreement-text">
+                        Я согласен с условиями <a href="#" class="agreement-link">договора-оферты</a> и даю <a href="{% url 'policy' %}" class="agreement-link" target="_blank">согласие на обработку персональных данных</a>.
+                    </div>
+                </label>
+            </div>
+            
+            <button class="submit-order-btn btn--gold">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="submit-text"></span>
+            </button>
+            
+            <div class="info-notice" id="infoMessage">
+                <i class="fas fa-phone-alt"></i>
+                <div class="info-text">
+                    Преподаватель свяжется с вами по вашему номеру телефона для назначения созвона и уточнения деталей обучения.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock content %}

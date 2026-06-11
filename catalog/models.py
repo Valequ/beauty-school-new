@@ -32,7 +32,7 @@ class Course(models.Model):
     FORMAT_CHOICES = [
         ('online', 'Онлайн'),
         ('offline', 'Офлайн'),
-        ('mixed', 'Смешанный'),
+        ('mixed', 'Онлайн + Офлайн'),
     ]
     
     LEVEL_CHOICES = [
@@ -181,22 +181,6 @@ class Course(models.Model):
         )[:limit]
 
 
-class Benefit(models.Model):
-    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='benefits')
-    title = models.CharField('Заголовок', max_length=200)
-    description = models.TextField('Описание')
-    icon = models.CharField('Иконка', max_length=100, blank=True, 
-                           help_text='Название файла иконки (book_icon2.png, document_icon.png и т.д.)')
-    order = models.IntegerField('Порядок', default=0)
-    
-    class Meta:
-        verbose_name = 'Преимущество'
-        verbose_name_plural = 'Преимущества'
-        ordering = ['order']
-    
-    def __str__(self):
-        return self.title
-
 
 class Tariff(models.Model):
     """Тарифы курса"""
@@ -267,62 +251,4 @@ class GlobalFAQ(models.Model):
         return f"{self.get_question_type_display()}: {self.question[:50]}..."
 
 
-from django.utils import timezone
-from django.db import models
-from django.contrib.auth import get_user_model
-from django.utils import timezone
-import uuid
 
-
-class Lesson(models.Model):
-    """Уроки курса"""
-    course = models.ForeignKey(
-        'Course', 
-        on_delete=models.CASCADE, 
-        related_name='lessons',
-        verbose_name='Курс'
-    )
-    title = models.CharField('Название урока', max_length=200)
-    description = models.TextField('Описание', blank=True)
-    content = models.TextField('Содержание урока', blank=True)
-    video_url = models.URLField('Ссылка на видео', blank=True)
-    video_file = models.FileField('Видео файл', upload_to='lessons/videos/', blank=True, null=True)
-    materials = models.FileField('Материалы', upload_to='lessons/materials/', blank=True, null=True)
-    order = models.IntegerField('Порядок', default=0)
-    duration_minutes = models.IntegerField('Длительность (мин)', default=0)
-    
-    class Meta:
-        verbose_name = 'Урок'
-        verbose_name_plural = 'Уроки'
-        ordering = ['course', 'order']
-    
-    def __str__(self):
-        return f"{self.course.title} - {self.title}"
-
-
-class Schedule(models.Model):
-    """Расписание офлайн-занятий"""
-    course = models.ForeignKey(
-        Course, 
-        on_delete=models.CASCADE, 
-        related_name='schedules',
-        verbose_name='Курс'
-    )
-    start_date = models.DateField('Дата начала')
-    end_date = models.DateField('Дата окончания', blank=True, null=True)
-    places_available = models.IntegerField('Свободных мест', default=0)
-    places_total = models.IntegerField('Всего мест', default=0)
-    location = models.CharField('Место проведения', max_length=255, blank=True)
-    teacher = models.CharField('Преподаватель', max_length=100, blank=True)
-    is_active = models.BooleanField('Активно', default=True)
-    
-    class Meta:
-        verbose_name = 'Расписание'
-        verbose_name_plural = 'Расписания'
-        ordering = ['start_date']
-    
-    def __str__(self):
-        return f"{self.course.title} - {self.start_date.strftime('%d.%m.%Y')}"
-    
-    def has_available(self):
-        return self.places_available > 0

@@ -8,6 +8,7 @@ margin: 0 auto;
     display: flex;
     flex-direction: row;
 }
+
 .auth-form_left {
     padding: 40px;
     display: flex;
@@ -69,22 +70,23 @@ position: relative;
 }
 
 .profile-card {
-display: flex;
-flex-direction: row;
-justify-content: space-between;
-align-items: center;
-border-radius: 12px;
-padding: 19px 40px 20px;
-width: 1160px;
-height: 115px;
-box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.05);
-background: #fff;
-padding: 40px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 12px;
+    padding: 19px 40px 20px;
+    width: 100%;
+    height: 80px;
+    box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.05);
+    background: #fff;
+    padding: 20px;
 }
 .profile-info {
     display: flex;
     flex-direction: row;
     gap: 20px;
+    align-items: center;
 }
 .avatar {
 border-radius: 30px;
@@ -121,9 +123,13 @@ height: 55px;
 .dashboard-container {
     display: flex;
     flex-direction: column;
-    gap: 40px;
+    gap: 20px;
 }
 
+.dashboard-container i {
+    color: #CE9D52;
+    font-size: 35px;
+}
 .nav-menu {
     background-color: white;
     border-radius: 10px;
@@ -160,7 +166,7 @@ height: 55px;
 .section {
     display: none;
     flex-direction: column;
-    gap: 20px;
+    gap: 40px;
     
 }
 
@@ -179,8 +185,6 @@ height: 55px;
 .section-subtitle {
     color: #666666;
     font-size: 16px;
-    margin-top: -20px;
-    margin-bottom: 20px;
 }
 
 .stats-container {
@@ -191,14 +195,14 @@ height: 55px;
 
 .stat-card1 {
     width: 373px;
-    height: 255px;
+    height: 170px;
     background: #FFFFFF;
     border-radius: 12px;
     align-items: baseline;
-    padding: 40px;
+    padding: 20px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 10px;
 }
 
 .stat-header {
@@ -223,7 +227,7 @@ height: 48px;
 
 .stat-number {
     font-weight: 700;
-font-size: 32px;
+font-size: 24px;
 line-height: 160%;
 }
 
@@ -332,9 +336,9 @@ color: #666666;
 }
 .course-title1 {
     color: #202020;
-    font-size: 20px;
+    font-size: 17px;
     font-weight: 600;
-    line-height: 20px;
+    line-height: 17px;
     margin: 5px;
 }
 
@@ -346,21 +350,15 @@ color: #666666;
 
 .course-badge {
     padding: 4px 20px 5.19px;
-    background: rgba(206, 157, 82, 0.10);
+    background: #CE9D52;
     border-radius: 20px;
-    color: #CE9D52;
+    color: #F5EEE7;
     font-size: 16px;
     font-weight: 700;
-    line-height: 35.20px;
+    /* line-height: 35.20px; */
 }
 
-.course-badge.online {
-    background: rgba(206, 157, 82, 0.10);
-}
 
-.course-badge.offline {
-    background: rgba(100, 100, 100, 0.10);
-}
 
 .course-date {
     color: #666666;
@@ -373,7 +371,7 @@ color: #666666;
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 5px;
 }
 
 .progress-header {
@@ -382,12 +380,6 @@ color: #666666;
     align-items: flex-start;
 }
 
-.progress-label {
-    color: #202020;
-    font-size: 20px;
-    font-weight: 700;
-    line-height: 35.20px;
-}
 
 .progress-percent {
     color: #202020;
@@ -409,12 +401,7 @@ color: #666666;
     border-radius: 4px;
 }
 
-.progress-info {
-    color: #202020;
-    font-size: 20px;
-    font-weight: 700;
-    line-height: 35.20px;
-}
+
 
 .course-actions {
     display: flex;
@@ -435,6 +422,7 @@ color: #666666;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 10px;
 }
 
 a.btn2,
@@ -466,11 +454,7 @@ a.btn2.btn-primary {
     background: rgba(206, 157, 82, 0.05);
 }
 
-.empty-state {
-    text-align: center;
-    padding: 80px 20px;
-    color: #666666;
-}
+
 
 .empty-state i {
     font-size: 48px;
@@ -540,21 +524,6 @@ a.btn2.btn-primary {
         transparent 100%);
 }
 
-.gold-decor-left {
-    top: 10px;
-    left: 10px;
-    border-top: 2px solid #CE9D52;
-    border-left: 2px solid #CE9D52;
-    border-radius: 8px 0 0 0;
-}
-
-.gold-decor-right {
-    bottom: 10px;
-    right: 10px;
-    border-bottom: 2px solid #CE9D52;
-    border-right: 2px solid #CE9D52;
-    border-radius:10зч;
-}
 
 .gold-message-content {
     display: flex;
@@ -619,25 +588,7 @@ a.btn2.btn-primary {
     font-weight: 500;
 }
 
-.gold-message-close {
-    background: rgba(206, 157, 82, 0.08);
-    border: 1.5px solid rgba(206, 157, 82, 0.15);
-    border-radius: 10px;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    margin-left: 12px;
-    transition: all 0.3s;
-    color: #CE9D52;
-    font-size: 24px;
-    line-height: 1;
-    padding: 0;
-    font-weight: 300;
-}
+
 
 .gold-message-close:hover {
     background: rgba(206, 157, 82, 0.12);
@@ -759,10 +710,10 @@ a.btn2.btn-primary {
     border: 1px solid #ddd;
     border-radius: 6px;
 }
-.form-input:focus {
+/* .form-input:focus {
     border-color: #CE9D52;
     outline: none;
-}
+} */
 .form-text {
     display: block;
     margin-top: 5px;
@@ -862,7 +813,7 @@ a.btn2.btn-primary {
 
 .field-label {
     font-size: 12px;
-    color: rgba(206, 157, 82, 0.75);
+    color: rgb(206 157 82);
     letter-spacing: -0.02em;
 }
 
@@ -877,9 +828,7 @@ a.btn2.btn-primary {
 }
 
 .form-input:focus {
-    border-color: #CE9D52;
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(206, 157, 82, 0.1);
+
 }
 
 .form-input:readonly,
@@ -916,8 +865,7 @@ textarea.form-input {
 }
 
 .orders-history {
-    margin-top: 48px;
-    padding: 0 4px;
+    margin-top: 40px;
 }
 
 .orders-history__header {
@@ -925,8 +873,8 @@ textarea.form-input {
     justify-content: space-between;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 24px;
+    gap: 10px;
+    margin-bottom: 20px;
 }
 
 .orders-history__title {
@@ -1171,7 +1119,7 @@ textarea.form-input {
     background: #CE9D52;
     color: white;
     text-decoration: none;
-    border-radius: 40px;
+    border-radius: 10px;
     font-weight: 600;
     transition: all 0.2s;
 }
@@ -1299,7 +1247,7 @@ textarea.form-input {
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
     display: flex;
     flex-direction: column;
-    gap: 40px;
+    gap: 20px;
 }
 .review-form {
     display: flex;
@@ -1466,50 +1414,12 @@ textarea.form-input {
     font-size: 18px;
 }
 
-.my-reviews {
-    margin-top: 80px;
-}
-
-.my-reviews__title {
-    color: #202020;
-    font-size: 20px;
-    font-weight: 600;
-    margin-bottom: 25px;
-}
-
-.my-reviews__list {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.review-item {
-    background: #FEFEFE;
-    border-radius: 16px;
-    padding: 30px;
-    transition: all 0.2s ease;
-}
-
-.review-item:hover {
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
-}
-
-.review-item__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 15px;
-}
-
-.review-item__course-info {
-    flex: 1;
-}
 
 .review-item__course {
     color: #202020;
     font-size: 18px;
     font-weight: 600;
-    margin-bottom: 5px;
+    margin:0;
 }
 
 .review-item__date {
@@ -1580,8 +1490,12 @@ textarea.form-input {
 .empty-state {
     background: #FEFEFE;
     border-radius: 20px;
-    padding: 80px 40px;
+    padding: 40px 40px;
     text-align: center;
+    width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
 .empty-state__icon {
@@ -1733,9 +1647,14 @@ textarea.form-input {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    margin-top: 20px;
 }
 
+.my-reviews__list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+}
 .schedule-item {
     display: flex;
     align-items: center;
@@ -1791,6 +1710,7 @@ textarea.form-input {
 .schedule-item__meta i {
     color: #CE9D52;
     margin-right: 6px;
+    font-size: 15px;
 }
 
 .schedule-item__status {
@@ -1891,24 +1811,22 @@ textarea.form-input {
     font-family: inherit;
 }
 
-.callback-form .form-input:focus {
+/* .callback-form .form-input:focus {
     outline: none;
     border-color: #CE9D52;
-}
+} */
 
 .callback-submit {
     align-self: flex-start;
     padding: 12px 28px;
 }
 
-.teacher-stats {
-    margin-bottom: 30px;
-}
+
 
 .teacher-slot-list {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 20px;
 }
 
 .teacher-slot {
@@ -1972,6 +1890,7 @@ textarea.form-input {
 .teacher-slot__meta i {
     color: #CE9D52;
     margin-right: 6px;
+    font-size: 15px;
 }
 
 .teacher-slot__status {
@@ -2010,6 +1929,10 @@ textarea.form-input {
     gap: 10px;
 }
 
+.btn-choose-date{
+    color: #A47331;
+    text-decoration: underline;
+}
 .teacher-slot__students-title {
     font-weight: 600;
     color: #333;
@@ -2050,6 +1973,7 @@ textarea.form-input {
 .teacher-student-list__name i {
     color: #CE9D52;
     margin-right: 6px;
+        font-size: 14px;
 }
 
 .teacher-student-list__contact {
@@ -2093,8 +2017,7 @@ textarea.form-input {
     gap: 40px;
     background: #FFFFFF;
     border-radius: 16px;
-    padding: 48px;
-    margin-top: 30px;
+    padding: 40px;
     flex-wrap: wrap;
 }
 
@@ -2146,9 +2069,7 @@ textarea.form-input {
     color: #CE9D52;
 }
 
-.free-lessons {
-    margin-top: 40px;
-}
+
 
 .free-lesson-list {
     display: flex;
@@ -2573,13 +2494,10 @@ textarea.form-input {
     display: flex;
     flex-wrap: wrap;
     gap: 20px;
-    margin-bottom: 20px;
-    margin-top: 20px;
+
 }
 
-.admin-stats--secondary {
-    margin-bottom: 30px;
-}
+
 
 .admin-stat-card {
     flex: 1 1 220px;
@@ -2654,7 +2572,6 @@ textarea.form-input {
     display: flex;
     flex-wrap: wrap;
     gap: 20px;
-    margin-bottom: 30px;
 }
 
 .admin-two-col > .admin-panel {
@@ -2669,7 +2586,6 @@ textarea.form-input {
     display: flex;
     flex-direction: column;
     gap: 14px;
-    margin-bottom: 20px;
 }
 
 .admin-panel__title {
@@ -2778,7 +2694,7 @@ textarea.form-input {
     align-items: center;
     gap: 12px;
 }
-
+/* кнопка на белом фоне */
 .admin-action-btn {
     display: inline-flex;
     align-items: center;
@@ -2802,6 +2718,7 @@ textarea.form-input {
     color: #6A4A10;
     background: #FFFFFF;
     border-color: #E7D3AC;
+    justify-content: center;
 }
 
 .admin-action-btn--ghost:hover {
@@ -2866,13 +2783,17 @@ body.user-authenticated .main-content,
 .legal-article {
     background: #FFFFFF;
     border-radius: 16px;
-    padding: 40px 56px;
-    max-width: 860px;
+    padding: 40px;
+    max-width: 100%;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: 28px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+}
+
+.document img{
+    width: 100%;
 }
 
 .legal-article__title {
@@ -2978,4 +2899,113 @@ body.user-authenticated .main-content,
 
 .cert-card__actions {
     flex: 0 0 auto;
+}
+
+
+.offline-detail i {
+    width: 32px;
+    height: 32px;
+    background: #CE9D52;          /* сплошной золотой */
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;               /* белая иконка */
+    font-size: 16px;
+}
+.offline-detail {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+}
+.offline-info-block {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+
+.course-info-text {
+    font-size: 16px;
+}
+
+.course-info-text i {
+    color: #CE9D52;
+    margin-right: 8px;
+}
+.choose_slot{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.slot-date-title {
+    font-size: 18px;
+    color: #1a1a1a;
+    margin: 0;
+    
+}
+
+.slot-date-title i {
+    color: #CE9D52;
+    margin-right: 8px;
+}
+
+.slot-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    background: #fefefe;
+    border: 1px solid #ECECEC;
+    border-radius: 10px;
+    padding: 20px ;
+    transition: all 0.2s;
+}
+
+.slot-item:hover {
+    border-color: #CE9D52;
+    box-shadow: 0 2px 8px rgba(206, 157, 82, 0.1);
+}
+
+.slot-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+}
+
+.slot-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #333;
+}
+
+.slot-detail i {
+    color: #CE9D52;
+    width: 20px;
+}
+
+.empty-slots {
+    text-align: center;
+    padding: 60px 20px;
+    background: #FEFEFE;
+    border-radius: 12px;
+}
+
+.empty-slots i {
+    font-size: 48px;
+    color: #CE9D52;
+    margin-bottom: 20px;
+    display: inline-block;
+}
+
+.empty-slots p {
+    font-size: 16px;
+    color: #666;
+}
+
+.back-link {
+    text-align: center;
 }

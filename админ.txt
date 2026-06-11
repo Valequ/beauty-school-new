@@ -9,3 +9,10 @@
 client client
 ddj;egfhjkm
 
+
+89022454366
+
+
+ Клиент:       username=demo_client       password=demopass123
+  Преподаватель:username=demo_teacher      password=demopass123
+  Админ:        username=demo_admin        password=demopass123

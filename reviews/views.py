@@ -10,13 +10,59 @@ from .models import Review
 from orders.models import UserCourse
 from django.urls import reverse
 
+# @login_required
+# def create_review(request):
+#     if request.method == 'POST':
+#         course_id = request.POST.get('course_id')
+#         rating = request.POST.get('rating')
+#         text = request.POST.get('text')
+
+#         user_course = UserCourse.objects.filter(
+#             user=request.user,
+#             course_id=course_id,
+#             is_completed=True
+#         ).first()
+        
+#         if not user_course:
+#             messages.error(request, 'Вы можете оставить отзыв только на завершенный курс')
+#             return redirect('profile')
+        
+#         existing_review = Review.objects.filter(
+#             user=request.user,
+#             course_id=course_id
+#         ).first()
+        
+#         if existing_review:
+            
+#             messages.error(request, 'Вы уже оставляли отзыв на этот курс')
+#             return redirect('profile')
+        
+#         review = Review.objects.create(
+#             user=request.user,
+#             course_id=course_id,
+#             rating=rating,
+#             text=text
+#         )
+        
+#         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+#             return JsonResponse({'success': True, 'message': 'Отзыв отправлен на модерацию. Спасибо!'})
+#         return redirect(reverse('profile') + '#reviews-section')
+    
+#     return redirect('profile')
+
+
 @login_required
 def create_review(request):
     if request.method == 'POST':
         course_id = request.POST.get('course_id')
         rating = request.POST.get('rating')
         text = request.POST.get('text')
-
+        
+        # Простая проверка на заполнение
+        if not all([course_id, rating, text]):
+            messages.error(request, 'Пожалуйста, заполните все поля')
+            return redirect('profile')
+        
         user_course = UserCourse.objects.filter(
             user=request.user,
             course_id=course_id,
@@ -36,7 +82,7 @@ def create_review(request):
             messages.error(request, 'Вы уже оставляли отзыв на этот курс')
             return redirect('profile')
         
-        review = Review.objects.create(
+        Review.objects.create(
             user=request.user,
             course_id=course_id,
             rating=rating,
@@ -47,25 +93,6 @@ def create_review(request):
         return redirect(reverse('profile') + '#reviews-section')
     
     return redirect('profile')
-
-@login_required
-def edit_review(request, review_id):
-    """Редактирование отзыва"""
-    review = get_object_or_404(Review, id=review_id, user=request.user)
-    
-    if request.method == 'POST':
-        rating = request.POST.get('rating')
-        text = request.POST.get('text')
-        
-        review.rating = rating
-        review.text = text
-        review.is_approved = False
-        review.save()
-        
-        messages.success(request, 'Отзыв обновлен и отправлен на повторную модерацию')
-        return redirect('profile')
-    
-    return redirect('profile' + '#reviews-section')
 
 
 @login_required

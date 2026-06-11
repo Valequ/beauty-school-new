@@ -7,7 +7,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-
+import re
 from reviews.models import Review
 from .forms import CallbackRequestForm
 from .models import CallbackRequest, ConsultationRequest
@@ -42,6 +42,8 @@ def home_view(request):
     return render(request, 'main/index.html', context)
 
 
+import re  # ← ДОБАВЬТЕ ЭТОТ ИМПОРТ В НАЧАЛО ФАЙЛА
+
 def consultation_request(request):
     if request.method == 'POST':
         full_name = request.POST.get('fullName')
@@ -49,13 +51,36 @@ def consultation_request(request):
         contact_method = request.POST.get('contactMethod', 'call')
         consent = request.POST.get('consent') == 'on'
 
+        # Проверка согласия
         if not consent:
             messages.error(request, 'Необходимо согласие на обработку данных')
-            return redirect(request.META.get('HTTP_REFERER', 'index'))
+            return redirect(f"{request.META.get('HTTP_REFERER', '/')}#consultation")
 
+        # Очистка телефона от лишних символов
+        phone_clean = re.sub(r'\D', '', phone)
+
+        # Приведение к формату 11 цифр
+        if len(phone_clean) == 10:
+            phone_clean = '7' + phone_clean
+
+        # Проверка длины
+        if len(phone_clean) != 11:
+            messages.error(request, 'Введите корректный номер телефона (11 цифр)')
+            return redirect(f"{request.META.get('HTTP_REFERER', '/')}#consultation")
+
+        # Проверка первой цифры
+        if phone_clean[0] not in ['7', '8']:
+            messages.error(request, 'Номер должен начинаться с +7 или 8')
+            return redirect(f"{request.META.get('HTTP_REFERER', '/')}#consultation")
+        
+        # Замена 8 на +7
+        if phone_clean.startswith('8'):
+            phone_clean = '7' + phone_clean[1:]
+
+        # Создаём заявку с очищенным номером
         consultation = ConsultationRequest.objects.create(
             full_name=full_name,
-            phone=phone,
+            phone=phone_clean,  # ← сохраняем очищенный номер
             contact_method=contact_method,
             consent=consent,
         )
@@ -63,7 +88,7 @@ def consultation_request(request):
         _notify_admin_about_consultation(consultation)
 
         messages.success(request, 'Заявка отправлена! Мы свяжемся с вами в ближайшее время.')
-        return redirect(request.META.get('HTTP_REFERER', 'index'))
+        return redirect(f"{request.META.get('HTTP_REFERER', '/')}#consultation")
 
     return redirect('index')
 
@@ -148,3 +173,7 @@ def _notify_admin_about_callback(callback):
     """Шлёт админу письмо о новом запросе обратного звонка."""
     from . import emails
     emails.send(emails.admin_new_callback(callback))
+
+
+def license_view(request):
+    return render(request, 'main/license.html')

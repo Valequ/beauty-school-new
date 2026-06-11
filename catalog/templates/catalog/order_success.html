@@ -1,0 +1,49 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="success-page">
+    <div class="success-container">
+        <div class="success-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+
+        <h1 class="success-title">Вы успешно оформили заказ!</h1>
+
+        <p class="success-message">
+            Спасибо за доверие! На ваш email отправлено письмо с деталями заказа и ссылкой на обучение (если выбран онлайн формат).
+        </p>
+
+        <div class="order-details">
+            <h2 class="details-title">Детали заказа</h2>
+            <div class="details-list">
+                <div class="detail-row">
+                    <span class="detail-label">Курс</span>
+                    <span class="detail-value">{{ course_title }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Тариф</span>
+                    <span class="detail-value">{{ tariff_name }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Формат</span>
+                    <span class="detail-value">{{ format_type }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Сумма</span>
+                    <span class="detail-value">{{ amount }} ₽</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="success-actions">
+            <a href="{% url 'profile' %}" >  Посмотреть заказ в личном кабинете</a>
+            <a href="{% url 'for_masters' %}" class="btn btn--outline">Вернуться в каталог</a>
+        </div>
+
+        <p class="email-hint">
+            <i class="fas fa-envelope"></i> Письмо может занять несколько минут. Если не пришло — проверьте папку «Спам».
+        </p>
+    </div>
+</div>
+{% endblock content %}

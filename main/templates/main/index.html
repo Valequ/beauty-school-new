@@ -121,8 +121,11 @@
                         
                         <div class="course-info">
                             <h3 class="course-title">{{ course.title }}</h3>
-                            <p class="course-description">{{ course.short_description }}</p>
-                            
+                            <div class="course-meta2">
+                                <span class="course-hours">Кол-во часов: {{ course.duration_hours }}</span>
+                                <span class="course-description">{{ course.short_description|truncatewords:20 }}</span>
+                                
+                            </div>                            
                             <div class="course-footer">
                                 <div class="course-price">
                                     {% if course.get_min_price > 0 %}
@@ -164,9 +167,7 @@
                     <li><i class="fas fa-check"></i> Тест в конце, чтобы закрепить</li>
                     <li><i class="fas fa-check"></i> Прогресс сохраняется в ЛК</li>
                 </ul>
-                <a href="{% url 'free_course:index' %}" class="btn btn--gold">
-                    Пройти бесплатно
-                </a>
+                <a href="{% url 'free_course:index' %}" class="btn btn--gold2">Пройти бесплатно</a>                    
             </div>
             <div class="free-promo__visual">
                 <i class="fas fa-spa"></i>
@@ -280,122 +281,8 @@
                 </div>
             </div>
         </div>
-        <div class="consultation-container" id="consultation">
-            <form class="consultation-form" 
-                id="consultationForm" 
-                action="{% url 'consultation_request' %}" 
-                method="post">
-                {% csrf_token %}
-                
-                <div class="form-header">
-                    <h2 class="form-title">
-                        Не знаете, какое направление выбрать? Записывайтесь на бесплатную консультацию
-                    </h2>
-                    <p class="form-subtitle">
-                        Оставьте свои контакты, и мы свяжемся <br> с вами удобным для вас способом
-                    </p>
-                </div>
-                <div class="form-fields">
-                    <div class="form-group22">
-                        <div class="input-wrapper">
-                            <input type="text" 
-                                id="fullName" 
-                                name="fullName" 
-                                class="form-input"
-                                placeholder="Ваше имя и фамилия"
-                                value="{{ user_full_name|default:'' }}"
-                                {% if user_full_name %}readonly{% endif %}
-                                required>
-                            <div class="input-icon">
-                                <i class="fas fa-user"></i>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-group2">
-                        <div class="input-wrapper">
-                            <input type="tel" 
-                                id="phone" 
-                                name="phone" 
-                                class="form-input"
-                                placeholder="Номер телефона"
-                                value="{{ user_phone|default:'' }}"
-                                {% if user_phone %}readonly{% endif %}
-                                required>
-                            <div class="input-icon">
-                                <i class="fas fa-phone"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="contact-methods">
-                    <h3 class="contact-methods-title">Как с вами связаться?</h3>
-                    
-                    <div class="radio-group">
-                        <label class="radio-label">
-                            <input type="radio" 
-                                name="contactMethod" 
-                                value="call" 
-                                class="radio-input"
-                                checked>
-                            <span class="radio-custom"></span>
-                            <span class="radio-text">Позвоните мне по телефону</span>
-                        </label>
+        {% include 'main/partials/consultation.html' %}
 
-                        <label class="radio-label">
-                            <input type="radio"
-                                name="contactMethod"
-                                value="vk"
-                                class="radio-input">
-                            <span class="radio-custom"></span>
-                            <span class="radio-text">Напишите мне ВКонтакте</span>
-                        </label>
-
-                        <label class="radio-label">
-                            <input type="radio"
-                                name="contactMethod"
-                                value="max"
-                                class="radio-input">
-                            <span class="radio-custom"></span>
-                            <span class="radio-text">Напишите мне в MAX</span>
-                        </label>
-
-                        <label class="radio-label">
-                            <input type="radio"
-                                name="contactMethod"
-                                value="email"
-                                class="radio-input">
-                            <span class="radio-custom"></span>
-                            <span class="radio-text">Свяжитесь по Email</span>
-                        </label>
-                    </div>
-                </div>
-                
-                <div class="consent-group">
-                    <label class="checkbox-label">
-                        <input type="checkbox" 
-                            id="consent" 
-                            name="consent" 
-                            class="checkbox-input"
-                            required>
-                        <span class="checkbox-custom"></span>
-                        <span class="checkbox-text">
-                            Я подтверждаю ознакомление с Политикой и даю <br> согласие на обработку персональных данных
-                        </span>
-                    </label>
-                </div>
-                
-                <button type="submit" class="btn_consultation btn--gold">
-                    Отправить данные
-                </button>
-            </form>
-            
-            <div class="consultation-visual">
-                <img src="{% static 'main/img/decor/Ксения_диплом.svg' %}" 
-                    alt="Консультация специалиста" 
-                    class="visual-main-image">
-            </div>
-        </div>
         <div class="all-section">
             {% include 'main/partials/reviews_block.html' %}
             <div class="about">

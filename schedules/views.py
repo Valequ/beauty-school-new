@@ -80,15 +80,22 @@ def book_slot(request, slot_id):
     messages.success(request, f'Вы успешно записались на {slot.display_datetime}.')
     return redirect('profile')
 
-
 @login_required
 def cancel_booking(request, booking_id):
     booking = get_object_or_404(Booking, id=booking_id, user=request.user)
 
     if booking.status == 'confirmed':
-        booking.status = 'cancelled'
-        booking.save()
+        # Обновляем слот: уменьшаем количество записанных и меняем статус, если нужно
+        slot = booking.slot
+        slot.current_students -= 1
+        if slot.current_students < slot.max_students and slot.status == 'booked':
+            slot.status = 'available'
+        slot.save()
 
+        # Удаляем запись
+        booking.delete()
+
+        # Очищаем поля в UserCourse
         user_course = booking.user_course
         user_course.offline_start_date = None
         user_course.offline_start_time = None

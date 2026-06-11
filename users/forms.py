@@ -16,9 +16,9 @@ class CustomUserCreationForm(UserCreationForm):
         max_length=200,
         widget=forms.TextInput(attrs={
             'class': 'form-input',
-            'placeholder': 'Ваше имя и фамилия'
+            'placeholder': 'Смрнова Раиса Анатольевна'
         }),
-        label='Полное имя'
+        label='ФИО'
     )
     email = forms.EmailField(
         widget=forms.EmailInput(attrs={
@@ -49,10 +49,22 @@ class CustomUserCreationForm(UserCreationForm):
                   'Слоты вам назначит администратор.',
         widget=forms.CheckboxInput(attrs={'class': 'checkbox-input'}),
     )
-
+    personal_consent = forms.BooleanField(
+        required=False,
+        label='Я даю согласие на обработку персональных данных',
+        widget=forms.CheckboxInput(
+            attrs={'class': 'checkbox-input'}
+        ),
+    )
     class Meta:
         model = CustomUser
         fields = ('phone', 'full_name', 'email', 'password1', 'password2')
+        
+    def clean_personal_consent(self):
+        personal_consent = self.cleaned_data.get('personal_consent')
+        if not personal_consent:
+            raise ValidationError('Необходимо дать согласие на обработку персональных данных')
+        return personal_consent
     
     def clean_phone(self):
         phone = self.cleaned_data.get('phone')
@@ -142,9 +154,9 @@ class CustomAuthenticationForm(AuthenticationForm):
     username = forms.CharField(
         widget=forms.TextInput(attrs={
             'class': 'form-input',
-            'placeholder': 'Логин, Email или телефон'
+            'placeholder': 'Email или телефон'
         }),
-        label='Логин, Email или телефон'
+        label='Email или телефон'
     )
     
     password = forms.CharField(

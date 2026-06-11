@@ -6,7 +6,6 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from certificates.models import Certificate
 from main.forms import CallbackRequestForm
 from main.models import CallbackRequest
 from orders.models import Order, UserCourse
@@ -37,7 +36,14 @@ def register_view(request):
 
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST, request.FILES)
-        if form.is_valid():
+
+        if not request.POST.get('personal_consent'):
+            messages.error(
+                request,
+                'Необходимо согласиться с условиями обработки персональных данных.'
+            )
+
+        elif form.is_valid():
             user = form.save()
             login(request, user)
 
@@ -46,6 +52,7 @@ def register_view(request):
 
             messages.success(request, f'Добро пожаловать, {user.full_name}!')
             return redirect(_safe_next_url(request, request.POST.get('next')))
+
     else:
         form = CustomUserCreationForm()
 
@@ -92,23 +99,10 @@ def logout_view(request):
 
 
 def password_recovery_view(request):
-    """
-    Страница-заглушка восстановления пароля. Полноценный Django-reset-flow
-    через email пока не подключён (Resend в sandbox не шлёт на чужие адреса).
-    Вместо него — инструкция: написать в чат поддержки, админ сбросит пароль
-    вручную из Django admin.
-    """
     return render(request, 'users/password_recovery.html')
 
 
 def _render_teacher_profile(request):
-    """
-    Личный кабинет преподавателя.
-
-    Отдельная функция (не view), чтобы не дублировать `@login_required`
-    и не плодить URL-ы — роутинг идёт из `profile_view`, проверяющего роль.
-    Показываем будущие слоты и для каждого — список подтверждённых записей.
-    """
     user = request.user
     today = timezone.now().date()
 
@@ -213,12 +207,6 @@ def profile_view(request):
         CallbackRequest.objects.filter(user=user).order_by('-created_at').first()
     )
 
-    user_certificates = (
-        Certificate.objects
-        .filter(user_course__user=user)
-        .select_related('user_course__course')
-        .order_by('-issued_at')
-    )
 
     context = {
         'user': user,
@@ -235,7 +223,6 @@ def profile_view(request):
         'user_bookings': user_bookings,
         'callback_form': callback_form,
         'last_callback': last_callback,
-        'user_certificates': user_certificates,
     }
 
     return render(request, 'users/profile.html', context)

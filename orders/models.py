@@ -35,6 +35,10 @@ class Order(models.Model):
     payment_method = models.CharField(max_length=30, choices=PAYMENT_METHOD_CHOICES)
     created_at = models.DateTimeField(auto_now_add=True)
     paid_at = models.DateTimeField(null=True, blank=True)
+    offer_accept = models.BooleanField(
+        default=False,  
+        verbose_name='Согласие с офертой'
+    )
 
     class Meta:
         ordering = ['-created_at']
@@ -57,9 +61,6 @@ class UserCourse(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='user_courses')
     is_completed = models.BooleanField(default=False, verbose_name='Завершён')
     tariff = models.ForeignKey(Tariff, on_delete=models.CASCADE, verbose_name='Тариф')
-
-    total_lessons = models.IntegerField(default=0, verbose_name='Всего уроков')
-    completed_lessons_count = models.PositiveIntegerField(default=0, verbose_name='Пройдено уроков')
 
     total_classes = models.PositiveIntegerField(default=0, verbose_name='Всего занятий')
     completed_classes = models.PositiveIntegerField(default=0, verbose_name='Пройдено занятий')
@@ -86,53 +87,14 @@ class UserCourse(models.Model):
 
     @property
     def progress_percent(self):
-        """Прогресс в процентах"""
-        if self.course.format == 'online':
-            if self.total_lessons == 0:
-                return 0
-            return int((self.completed_lessons_count / self.total_lessons) * 100)
-        else:
-            if self.total_classes == 0:
-                return 0
-            return int((self.completed_classes / self.total_classes) * 100)
+        """Прогресс в процентах на основе занятий (для всех курсов)"""
+        if self.total_classes == 0:
+            return 0
+        return int((self.completed_classes / self.total_classes) * 100)
 
     @property
     def progress_display(self):
         """Текстовое отображение прогресса"""
-        if self.course.format == 'online':
-            return f"{self.completed_lessons_count} из {self.total_lessons} уроков"
-        else:
-            return f"{self.completed_classes} из {self.total_classes} занятий"
+        return f"{self.completed_classes} из {self.total_classes} занятий"
+    
 
-    def update_progress_counts(self):
-        """Обновляет счётчики уроков (для онлайн)"""
-        if self.course.format == 'online':
-            self.total_lessons = self.course.lessons.count()
-            self.completed_lessons_count = self.user_lessons.filter(is_completed=True).count()
-        self.save(update_fields=['total_lessons', 'completed_lessons_count'])
-
-
-class UserLesson(models.Model):
-    """Прогресс по урокам (только для онлайн)"""
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='user_lessons')
-    lesson = models.ForeignKey('catalog.Lesson', on_delete=models.CASCADE, related_name='user_lessons')
-    user_course = models.ForeignKey(UserCourse, on_delete=models.CASCADE, related_name='user_lessons')
-    is_completed = models.BooleanField(default=False)
-    completed_at = models.DateTimeField(null=True, blank=True)
-
-    class Meta:
-        unique_together = ['user', 'lesson']
-        verbose_name = 'Прогресс по уроку'
-        verbose_name_plural = 'Прогресс по урокам'
-
-    def __str__(self):
-        return f"{self.lesson.title} - {'пройден' if self.is_completed else 'не пройден'}"
-
-    def save(self, *args, **kwargs):
-        was_completed = False
-        if self.pk:
-            old = UserLesson.objects.filter(pk=self.pk).first()
-            was_completed = old.is_completed if old else False
-        super().save(*args, **kwargs)
-        if was_completed != self.is_completed and self.user_course:
-            self.user_course.update_progress_counts()

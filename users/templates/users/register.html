@@ -6,7 +6,7 @@
         <div class="auth-form">
             <div class="auth-form_left">
                 <h1 class="auth-title">Регистрация</h1>
-                {% if messages %}
+                <!-- {% if messages %}
                 <div class="messages">
                     {% for message in messages %}
                     <div class="alert alert-{{ message.tags }}">
@@ -14,7 +14,7 @@
                     </div>
                     {% endfor %}
                 </div>
-            {% endif %}
+                {% endif %} -->
                 
                 <form method="post" class="form-fields">
                     {% csrf_token %}
@@ -90,6 +90,20 @@
                         </label>
                         {% if form.is_teacher.help_text %}
                         <small class="form-text">{{ form.is_teacher.help_text }}</small>
+                        {% endif %}
+                    </div>
+                    <div class="form-field form-field--checkbox">
+                        <label class="checkbox-label">
+                            {{ form.personal_consent }}
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">{{ form.personal_consent.label }}</span>
+                        </label>
+                        {% if form.personal_consent.errors %}
+                        <div class="error-text">
+                            {% for error in form.personal_consent.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
                         {% endif %}
                     </div>
 

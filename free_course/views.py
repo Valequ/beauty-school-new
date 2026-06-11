@@ -22,11 +22,6 @@ from .models import FreeLesson, FreeQuestion, UserFreeProgress
 
 
 def _user_progress_map(user):
-    """
-    Возвращает dict {lesson_id: UserFreeProgress} для текущего пользователя.
-
-    Удобно шаблону: не надо делать N запросов в цикле по урокам.
-    """
     return {p.lesson_id: p for p in UserFreeProgress.objects.filter(user=user)}
 
 
@@ -76,10 +71,6 @@ def lesson_theory(request, slug):
     lesson = get_object_or_404(FreeLesson, slug=slug)
     progress = _get_or_create_progress(request.user, lesson)
 
-    if not progress.is_theory_read:
-        progress.is_theory_read = True
-        progress.save(update_fields=['is_theory_read'])
-
     return render(request, 'free_course/theory.html', {
         'lesson': lesson,
         'progress': progress,
@@ -92,10 +83,6 @@ def lesson_test(request, slug):
     """Форма теста. Если теория ещё не открыта — сначала на теорию."""
     lesson = get_object_or_404(FreeLesson, slug=slug)
     progress = _get_or_create_progress(request.user, lesson)
-
-    if not progress.is_theory_read:
-        messages.info(request, 'Сначала прочитайте теорию, потом приступайте к тесту.')
-        return redirect(lesson.get_theory_url())
 
     questions = list(lesson.questions.prefetch_related('answers'))
     if not questions:

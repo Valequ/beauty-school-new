@@ -1,12 +1,8 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Course, CourseCategory, Tariff, Benefit, GlobalFAQ
+from .models import Course, CourseCategory, Tariff, GlobalFAQ
 
-class BenefitInline(admin.StackedInline):
-    model = Benefit
-    extra = 1
-    fields = ['title', 'description', 'icon', 'order']
-    ordering = ['order']
+
 
 class TariffInline(admin.StackedInline):
     model = Tariff
@@ -41,7 +37,7 @@ class CourseAdmin(admin.ModelAdmin):
     prepopulated_fields = {'slug': ('title',)}
     readonly_fields = ('preview_image',)
 
-    inlines = [BenefitInline, TariffInline]
+    inlines = [TariffInline]
 
     fieldsets = (
         ('Основная информация', {
@@ -87,12 +83,6 @@ class TariffAdmin(admin.ModelAdmin):
     search_fields = ('name', 'course__title')
     ordering = ('course', 'order')
 
-@admin.register(Benefit)
-class BenefitAdmin(admin.ModelAdmin):
-    list_display = ('title', 'course', 'order')
-    list_filter = ('course',)
-    search_fields = ('title', 'description')
-    ordering = ('course', 'order')
 
 @admin.register(GlobalFAQ)
 class GlobalFAQAdmin(admin.ModelAdmin):

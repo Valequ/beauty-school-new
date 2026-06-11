@@ -22,7 +22,7 @@ class CustomUser(AbstractUser):
     full_name = models.CharField(
         max_length=200,
         blank=True,
-        verbose_name='Полное имя'
+        verbose_name='ФИО'
     )
     avatar = models.ImageField(
         upload_to='avatars/',
@@ -50,6 +50,10 @@ class CustomUser(AbstractUser):
         max_length=200,
         blank=True,
         help_text='Укажите ссылку на вашу страницу ВКонтакте (например, https://vk.com/id12345)'
+    )
+    personal_consent = models.BooleanField(
+        default=False,
+        verbose_name='Согласие на обработку персональных данных'
     )
     
     groups = models.ManyToManyField(

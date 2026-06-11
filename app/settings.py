@@ -62,7 +62,6 @@ INSTALLED_APPS = [
     'reviews',
     'schedules',
     'free_course',
-    'certificates',
 ]
 
 MIDDLEWARE = [
